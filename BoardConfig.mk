@@ -23,6 +23,14 @@ TARGET_SCREEN_DENSITY := 440
 
 # Kernel
 
+# Partitions
+# Room on product for NikGapps full (~2300 MiB); this leaves ~160 MiB free
+# in the 6 GiB legacy super.
+BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 2516582400
+# No room left for Lineage's 90 MiB on system and system_ext
+BOARD_SYSTEMIMAGE_PARTITION_RESERVED_SIZE :=
+BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE :=
+
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop

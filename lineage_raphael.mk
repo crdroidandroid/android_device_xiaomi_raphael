@@ -28,7 +28,6 @@ TARGET_FACE_UNLOCK_SUPPORTED := true
 TARGET_SUPPORTS_QUICK_TAP := true
 TARGET_INCLUDE_ACCORD := false
 TARGET_CALL_RECORDING_SUPPORTED := true
-WITH_GMS := true
 
 # DerpFest only uncrypts an OTA (block map in /cache) when this is set; without
 # it recovery is handed the /data path, which Lineage recovery can't mount on an
