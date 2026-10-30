@@ -561,13 +561,9 @@ void Core::authPress(uint64_t generation) {
     int result = wake();
     if (result == 0) {
         if (mDspValid) mHw.dspSetHighClock();
-        // Overlap the ~85 ms capture with display bring-up. Interactive needs
-        // ~30 ms; AOD/doze needs longer for the panel FOD layer.
-        if (!uiReady()) {
-            const int earlyMs = mPointerInteractive ? 30 : 140;
-            std::this_thread::sleep_for(std::chrono::milliseconds(earlyMs));
-            setUiReady(true);
-        }
+        // Wait for the real kernel fod_ui signal. A fixed early gate can
+        // start the capture before the panel FOD layer is illuminated, which
+        // produced 0x3f3 on the first press and forced a slow retry.
         result = waitUiReady(generation);
     }
 
