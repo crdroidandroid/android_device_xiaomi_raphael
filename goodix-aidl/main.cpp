@@ -18,10 +18,9 @@
 #include "Fingerprint.h"
 
 int main() {
-    // Extra threads so cancel()/death notifications are not queued behind a
-    // capture on the main thread; Core serializes TA access itself.
-    ABinderProcess_setThreadPoolMaxThreadCount(2);
-    ABinderProcess_startThreadPool();
+    // One binder thread: pointer, cancel and session calls stay serialized.
+    // Capture runs on Core's worker, so it does not block this thread.
+    ABinderProcess_setThreadPoolMaxThreadCount(0);
 
     auto fingerprint = ndk::SharedRefBase::make<raphael::Fingerprint>();
     // Exit so init restarts us instead of serving a dead sensor until reboot.
