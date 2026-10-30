@@ -5,4 +5,7 @@
 //
 
 soong_namespace {
+    imports: [
+        "vendor/xiaomi/sm8150-common",
+    ],
 }

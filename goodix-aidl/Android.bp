@@ -1,0 +1,111 @@
+// Pure AIDL V4 Goodix fingerprint service for raphael.
+//
+// Replaces the stock hardware/xiaomi AIDL wrapper + the proprietary
+// fingerprint.goodix_fod.default.so / libgf_hal.so / libhvx_proxy_stub.so
+// stack. The service binary is installed under the stock name/path so the
+// existing VINTF manifest and init service name continue to work.
+
+cc_binary {
+    name: "android.hardware.biometrics.fingerprint-service.raphael",
+    stem: "android.hardware.biometrics.fingerprint-service.xiaomi",
+    vendor: true,
+    compile_multilib: "64",
+    relative_install_path: "hw",
+    init_rc: ["android.hardware.biometrics.fingerprint-service.xiaomi.rc"],
+    vintf_fragments: ["android.hardware.biometrics.fingerprint-service.xiaomi.xml"],
+    srcs: [
+        "main.cpp",
+        "Fingerprint.cpp",
+        "Session.cpp",
+        "goodix/Core.cpp",
+        "goodix/QcomHw.cpp",
+    ],
+    cppflags: [
+        "-std=c++17",
+        "-fexceptions",
+        "-frtti",
+        "-fwhole-program-vtables",
+        "-fvisibility=hidden",
+        "-fvisibility-inlines-hidden",
+    ],
+    lto: {
+        thin: true,
+    },
+    whole_program_vtables: true,
+    shared_libs: [
+        "libbinder_ndk",
+        "liblog",
+        "libdl",
+        "android.hardware.biometrics.fingerprint-V4-ndk",
+        "android.hardware.biometrics.common-V4-ndk",
+        "android.hardware.keymaster-V4-ndk",
+    ],
+}
+
+// OSS replacement for the closed libhvx_proxy_stub.so. The service loads it
+// with dlopen("libhvx_proxy_stub.so"). The vendor prebuilt libcdsprpc supplies
+// the @SDSPRPC symbols.
+cc_library_shared {
+    name: "libhvx_proxy_stub",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: [
+        "libhvx_proxy_stub/src/hvx_proxy_stub.c",
+        "libhvx_proxy_stub/src/proxy_metadata.S",
+    ],
+    cflags: [
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fvisibility=hidden",
+        "-fno-stack-protector",
+    ],
+    shared_libs: [
+        "liblog",
+        "libdl",
+        "libcdsprpc",
+    ],
+    ldflags: [
+        "-nostartfiles",
+        "-Wl,-Bsymbolic",
+        "-Wl,-z,noexecstack",
+        "-Wl,--hash-style=sysv",
+        "-Wl,--no-as-needed",
+        "-Wl,--defsym=__bss_start__=__bss_start",
+        "-Wl,--defsym=__bss_end__=_end",
+        "-Wl,--defsym=_bss_end__=_end",
+        "-Wl,--defsym=__end__=_end",
+        "-Wl,--defsym=_edata=__bss_start",
+    ],
+}
+
+// OSS replacement for the closed libarm_proxy_skel.so. adsprpc loads it as
+// the CDSP reverse callback module.
+cc_library_shared {
+    name: "libarm_proxy_skel",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["libarm_proxy_skel/src/arm_proxy_skel.c"],
+    cflags: [
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fvisibility=hidden",
+    ],
+    shared_libs: [
+        "liblog",
+        "libdl",
+        "libhvx_proxy_stub",
+    ],
+    ldflags: [
+        "-nostartfiles",
+        "-Wl,-Bsymbolic",
+        "-Wl,--hash-style=sysv",
+        "-Wl,--defsym=__bss_start__=__bss_start",
+        "-Wl,--defsym=__bss_end__=_end",
+        "-Wl,--defsym=_bss_end__=_end",
+        "-Wl,--defsym=__end__=_end",
+    ],
+}

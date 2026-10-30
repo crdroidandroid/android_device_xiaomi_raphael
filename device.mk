@@ -25,6 +25,14 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/audio/,$(TARGET_COPY_OUT_VENDOR)/etc)
 
+# Fingerprint: pure AIDL V4 Goodix service + OSS HVX/ARM proxy libraries.
+# Installed under the stock service name/path so the existing VINTF manifest
+# and vendor.fingerprint-default init service keep working.
+PRODUCT_PACKAGES += \
+    android.hardware.biometrics.fingerprint-service.raphael \
+    libhvx_proxy_stub \
+    libarm_proxy_skel
+
 # Boot animation
 TARGET_SCREEN_HEIGHT := 2340
 TARGET_SCREEN_WIDTH := 1080
