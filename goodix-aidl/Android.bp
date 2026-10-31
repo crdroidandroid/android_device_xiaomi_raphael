@@ -24,7 +24,6 @@ cc_binary {
         "-std=c++17",
         "-fexceptions",
         "-frtti",
-        "-fwhole-program-vtables",
         "-fvisibility=hidden",
         "-fvisibility-inlines-hidden",
     ],
