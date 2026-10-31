@@ -8,8 +8,9 @@ and `libhvx_proxy_stub.so`.
 ## Build targets
 
 - `android.hardware.biometrics.fingerprint-service.raphael` — AIDL V4 service.
-  The output is installed as the stock binary name:
-  `/vendor/bin/hw/android.hardware.biometrics.fingerprint-service.xiaomi`.
+  Installed as `/vendor/bin/hw/android.hardware.biometrics.fingerprint-service.raphael`
+  with its own rc and VINTF fragment; the init service keeps the stock name
+  `vendor.fingerprint-default`.
 - `libhvx_proxy_stub` — OSS CDSP proxy (loaded by the service with `dlopen`).
 - `libarm_proxy_skel` — OSS CDSP reverse callback module.
 
@@ -20,9 +21,9 @@ the legacy module.
 ## Device-tree integration
 
 - `device/xiaomi/raphael/device.mk` adds the three packages.
-- `device/xiaomi/sm8150-common/msmnile.mk` no longer builds the stock
-  `android.hardware.biometrics.fingerprint-service.xiaomi` or
-  `libudfpshandler`.
+- `device/xiaomi/raphael/device.mk` sets `TARGET_PROVIDES_FINGERPRINT_HAL`, so
+  `device/xiaomi/sm8150-common/msmnile.mk` does not build the stock
+  `android.hardware.biometrics.fingerprint-service.xiaomi` or `libudfpshandler`.
 - `vendor/xiaomi/raphael/proprietary-files.txt` no longer extracts the four
   proprietary fingerprint libraries. Regenerate `raphael-vendor.mk` and
   `proprietary_vendor_xiaomi_raphael/Android.bp` with the usual
