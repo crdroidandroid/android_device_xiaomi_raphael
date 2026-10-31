@@ -361,6 +361,9 @@ std::vector<uint32_t> Core::remove(uint32_t gid, uint32_t fid, int* error) {
 }
 
 void Core::fingerDown() {
+    // The dim layer may still be up from the previous press (fod_ui stays 1
+    // and no edge comes), so re-read it instead of waiting for a rise.
+    if (mUiResync) mUiResync();
     {
         std::lock_guard<std::mutex> lock(mLock);
         mFingerDown = true;
@@ -482,6 +485,14 @@ bool Core::uiReady() {
 int Core::waitUiReady(uint64_t generation) {
     if (cfg8(kCfgCheckUiReady) == 0) return 0;
 
+    if (!mUiResync && !uiReady()) {
+        // No fod_ui: give the panel FOD layer a fixed time instead. Interactive
+        // needs ~30 ms; AOD/doze needs longer.
+        const int earlyMs = mPointerInteractive ? 30 : 140;
+        std::this_thread::sleep_for(std::chrono::milliseconds(earlyMs));
+        setUiReady(true);
+    }
+
     auto deadline =
         std::chrono::steady_clock::now() + std::chrono::milliseconds(kUiReadyTimeoutMs);
     std::unique_lock<std::mutex> lock(mLock);
@@ -561,9 +572,10 @@ void Core::authPress(uint64_t generation) {
     int result = wake();
     if (result == 0) {
         if (mDspValid) mHw.dspSetHighClock();
-        // Wait for the real kernel fod_ui signal. A fixed early gate can
-        // start the capture before the panel FOD layer is illuminated, which
-        // produced 0x3f3 on the first press and forced a slow retry.
+        // Wait for the kernel fod_ui signal (a fixed delay only when fod_ui
+        // is unavailable). A fixed early gate can start the capture before
+        // the panel FOD layer is illuminated, which produced 0x3f3 on the
+        // first press and forced a slow retry.
         result = waitUiReady(generation);
     }
 

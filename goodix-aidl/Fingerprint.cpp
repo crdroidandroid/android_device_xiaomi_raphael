@@ -25,6 +25,11 @@ Fingerprint::Fingerprint() : mCore(mHw) {
         mUiWatcher = std::make_unique<goodix::UiWatcher>(
             [this](bool ready) { mCore.setUiReady(ready); });
         mUiWatcher->start();
+        if (mUiWatcher->available()) {
+            mCore.setUiSource([this] { mUiWatcher->resync(); });
+        } else {
+            GFLOG(ERROR, "fod_ui unavailable, using a fixed FOD layer delay");
+        }
         GFLOG(INFO, "AIDL service init ok");
     } else {
         GFLOG(ERROR, "AIDL service init failed rc=0x%x", rc);

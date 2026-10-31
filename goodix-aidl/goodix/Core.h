@@ -13,6 +13,7 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -75,6 +76,10 @@ class Core {
     void fingerUp();
     void setUiReady(bool ready);
     void setPointerInteractive(bool interactive);
+    // Kernel fod_ui is followed: resync() reports its current value through
+    // setUiReady() and is called on every finger-down. Without a source the
+    // core falls back to a fixed delay before capturing. Set before use.
+    void setUiSource(std::function<void()> resync) { mUiResync = std::move(resync); }
 
     // Keep the sensor awake for the duration of an enroll/auth session
     // (removes the WAKE/RESET_DONE sequence from every press).
@@ -124,6 +129,7 @@ class Core {
     std::atomic<bool> mKeepAwake{false};
     std::atomic<bool> mPointerInteractive{true};
     std::array<uint8_t, kConfigLen> mConfig{};
+    std::function<void()> mUiResync;
 
     std::mutex mLock;  // guards everything below
     std::condition_variable mCv;
