@@ -78,7 +78,8 @@ PRODUCT_COPY_FILES += \
 
 # Display device config
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/displayconfig/display_id_4630946693002713985.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/display_id_4630946693002713985.xml
+    $(LOCAL_PATH)/displayconfig/display_id_4630946693002713985.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/display_id_4630946693002713985.xml \
+    $(LOCAL_PATH)/displayconfig/display_id_4630946831325442945.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/display_id_4630946831325442945.xml
 
 # Shipping API level
 PRODUCT_SHIPPING_API_LEVEL := 28
