@@ -47,7 +47,6 @@ blob_fixups: blob_fixups_user_type = {
 
 namespace_imports = [
     'device/xiaomi/raphael',
-    'hardware/qcom-caf/common/libqti-perfd-client',
     'hardware/xiaomi',
     'vendor/qcom/opensource/display',
     'vendor/xiaomi/sm8150-common',
