@@ -8,6 +8,9 @@ TARGET_HAS_FM := true
 TARGET_HAS_UDFPS := true
 TARGET_IS_LEGACY := true
 
+# Fingerprint service comes from goodix-aidl/ in this tree.
+TARGET_PROVIDES_FINGERPRINT_HAL := true
+
 # Inherit from sm8150-common
 $(call inherit-product, device/xiaomi/sm8150-common/msmnile.mk)
 
