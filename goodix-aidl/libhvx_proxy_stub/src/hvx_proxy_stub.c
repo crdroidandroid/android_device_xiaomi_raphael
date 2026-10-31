@@ -24,13 +24,9 @@ extern int remote_register_dma_handle_attr(int fd, int length, uint32_t attr);
 extern int remote_register_dma_handle(int fd, int length);
 extern const uintptr_t proxy_slim[7];
 
-#if defined(__ANDROID__)
-__asm__(".symver remote_handle64_open,remote_handle64_open@SDSPRPC");
-__asm__(".symver remote_handle64_close,remote_handle64_close@SDSPRPC");
-__asm__(".symver remote_handle64_invoke,remote_handle64_invoke@SDSPRPC");
-__asm__(".symver remote_register_dma_handle,remote_register_dma_handle@SDSPRPC");
-__asm__(".symver remote_register_dma_handle_attr,remote_register_dma_handle_attr@SDSPRPC");
-#endif
+// The stock blob bound these as @SDSPRPC, but raphael's libcdsprpc has no
+// symbol versions, so the link has to use plain references (the dynamic
+// linker resolves either form the same way against an unversioned library).
 
 static remote_handle64 g_handle;
 static sem_t g_sem;
