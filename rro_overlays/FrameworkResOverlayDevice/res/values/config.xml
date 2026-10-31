@@ -341,6 +341,12 @@
          The user is forbidden from setting the brightness below this level. -->
     <integer name="config_screenBrightnessSettingMinimum">2</integer>
 
+    <!-- The kernel exposes twice the panel's backlight range (the upper half is
+         HBM, see displayconfig), so the float levels are half of what the
+         integer levels above map to: (level - 1) / 254 / 2. -->
+    <item name="config_screenBrightnessDimFloat" format="float" type="dimen">0.0098425</item>
+    <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.0019685</item>
+
     <!-- Stability requirements in milliseconds for accepting a new brightness level.  This is used
          for debouncing the light sensor.  Different constants are used to debounce the light sensor
          when adapting to brighter or darker environments.  This parameter controls how quickly
