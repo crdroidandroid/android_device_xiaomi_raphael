@@ -13,6 +13,7 @@
 #include <aidl/android/hardware/biometrics/common/BnCancellationSignal.h>
 
 #include "goodix/Log.h"
+#include "goodix/PowerBoost.h"
 
 using aidl::android::hardware::biometrics::common::ICancellationSignal;
 using aidl::android::hardware::biometrics::common::OperationContext;
@@ -215,6 +216,7 @@ ndk::ScopedAStatus Session::onPointerDown(int32_t /*pointerId*/, int32_t /*x*/,
                                           int32_t /*y*/, float /*minor*/,
                                           float /*major*/) {
     GFLOG(INFO, "AIDL pointer down");
+    goodix::boostForFingerprint();
     mCore.setPointerInteractive(true);
     mCore.fingerDown();
     return ndk::ScopedAStatus::ok();
@@ -252,6 +254,7 @@ ndk::ScopedAStatus Session::detectInteractionWithContext(
 
 ndk::ScopedAStatus Session::onPointerDownWithContext(const PointerContext& context) {
     GFLOG(INFO, "AIDL pointer down aod=%d", context.isAod ? 1 : 0);
+    goodix::boostForFingerprint();
     mCore.setPointerInteractive(!context.isAod);
     mCore.fingerDown();
     return ndk::ScopedAStatus::ok();
