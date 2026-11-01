@@ -24,9 +24,9 @@ TARGET_SCREEN_DENSITY := 440
 # Kernel
 
 # Partitions
-# Room on product for NikGapps full (~2300 MiB); this leaves ~160 MiB free
-# in the 6 GiB legacy super.
-BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 2516582400
+# Room on product for NikGapps full (~2300 MiB); 2336 MiB leaves ~50 MiB
+# free in the 6 GiB legacy super with the Adreno 797 vendor.
+BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 2449473536
 # No room left for Lineage's 90 MiB on system and system_ext
 BOARD_SYSTEMIMAGE_PARTITION_RESERVED_SIZE :=
 BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE :=
