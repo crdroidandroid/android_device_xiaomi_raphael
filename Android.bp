@@ -6,6 +6,7 @@
 
 soong_namespace {
     imports: [
+        "hardware/google/interfaces",
         "vendor/xiaomi/sm8150-common",
     ],
 }
