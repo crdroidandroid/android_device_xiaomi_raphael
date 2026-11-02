@@ -70,6 +70,7 @@ constexpr int kTeeUnavailable = 0x3f4;
 constexpr int kPartial1 = 0x3f5;
 constexpr int kDirty1 = 0x3f6;
 constexpr int kDeviceOpen = 0x3f8;
+constexpr int kDuplicateArea = 0x417;
 constexpr int kTaDead = 0x41b;
 constexpr int kHwUnavailFirst = 0x421;
 constexpr int kHwUnavailLast = 0x423;

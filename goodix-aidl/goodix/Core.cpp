@@ -736,10 +736,33 @@ void Core::enrollPress(uint64_t generation) {
     }
 
     if (!mKeepAwake) (void)sleepSensor();
-    if (result != 0) {
-        endOperation(generation);
-        if (auto l = listener()) l->onError(result == err::kUiNotReady ? kErrTimeout : kErrUnableToProcess);
+    if (result == 0) return;
+
+    // A rejected press is not the end of the enrollment: the TA refuses an
+    // area it already has, a partial or dirty image, or a finger lifted too
+    // early, and expects the next press. Report it and keep enrolling.
+    auto l = listener();
+    if (result == err::kDuplicateArea || result == err::kPartial1 || result == err::kPartial2) {
+        GFLOG(INFO, "enroll press rejected 0x%x", result);
+        if (l) l->onAcquired(kAcqPartial);
+        return;
     }
+    if (result == err::kDirty1 || result == err::kDirty2 || result == err::kDirty3 ||
+        result == err::kDirty4) {
+        GFLOG(INFO, "enroll press rejected 0x%x", result);
+        if (l) l->onAcquired(kAcqDirty);
+        return;
+    }
+    if (result == err::kFingerUp || result == err::kCaptureUiNotReady ||
+        result == err::kAlgoRetry) {
+        GFLOG(INFO, "enroll press rejected 0x%x", result);
+        if (l) l->onAcquired(kAcqTooFast);
+        return;
+    }
+
+    GFLOG(ERROR, "enroll press failed 0x%x", result);
+    endOperation(generation);
+    if (l) l->onError(result == err::kUiNotReady ? kErrTimeout : kErrUnableToProcess);
 }
 
 }  // namespace goodix
