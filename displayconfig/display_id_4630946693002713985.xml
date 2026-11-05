@@ -326,4 +326,10 @@
     <screenBrightnessRampDecreaseMaxMillis>0</screenBrightnessRampDecreaseMaxMillis>
     <ambientLightHorizonLong>3000</ambientLightHorizonLong>
     <ambientLightHorizonShort>1000</ambientLightHorizonShort>
+    <!-- Without this the default of 60 caps the render rate, and the 90 Hz
+         mode is only reached with min and peak both forced to 90. -->
+    <refreshRate>
+        <defaultRefreshRate>90</defaultRefreshRate>
+        <defaultPeakRefreshRate>90</defaultPeakRefreshRate>
+    </refreshRate>
 </displayConfiguration>
