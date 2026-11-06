@@ -134,7 +134,12 @@ ndk::ScopedAStatus Session::authenticate(int64_t operationId,
     if (rc != 0) {
         mCb->onError(mapError(rc, &vendorCode), vendorCode);
     } else {
-        mCore.setSessionActive(true);
+        // Keyguard keeps authentication armed for as long as the phone is
+        // locked, screen off included. An awake sensor keeps TZ's SPI/QUP
+        // clocks on and the SoC out of CX collapse (deep sleep) for that
+        // whole time. Leave it asleep: authPress() wakes it on each press
+        // (~20 ms) and puts it back to sleep afterwards.
+        mCore.setSessionActive(false);
     }
     *out = ndk::SharedRefBase::make<CancellationSignal>(ref<Session>());
     return ndk::ScopedAStatus::ok();
