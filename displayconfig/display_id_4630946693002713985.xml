@@ -331,5 +331,18 @@
     <refreshRate>
         <defaultRefreshRate>90</defaultRefreshRate>
         <defaultPeakRefreshRate>90</defaultPeakRefreshRate>
+        <!-- Below about panel level 240 the 90 Hz timing shows dark greys brighter
+             and greener than 60 Hz, more than the kernel's GC maps can take out:
+             stay at 60 there. The lux limit is out of reach so only the brightness
+             decides. Applies while the rate may change (adaptive on). -->
+        <lowerBlockingZoneConfigs>
+            <defaultRefreshRate>60</defaultRefreshRate>
+            <blockingZoneThreshold>
+                <displayBrightnessPoint>
+                    <lux>100000</lux>
+                    <nits>55</nits>
+                </displayBrightnessPoint>
+            </blockingZoneThreshold>
+        </lowerBlockingZoneConfigs>
     </refreshRate>
 </displayConfiguration>
