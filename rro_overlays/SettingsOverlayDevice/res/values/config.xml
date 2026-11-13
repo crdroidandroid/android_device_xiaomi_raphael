@@ -17,4 +17,10 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- The radius of the enrollment progress bar, in dp -->
     <integer name="config_udfpsEnrollProgressBar">100</integer>
+
+    <!-- The Samsung panel has 60 and 90 Hz modes: show the smooth display
+         switch (off = 60 Hz only) and the minimum refresh rate list (90 =
+         always 90 Hz). Both hide themselves on the 60 Hz only Visionox panel. -->
+    <bool name="config_show_smooth_display">true</bool>
+    <bool name="config_show_min_refresh_rate_switch">true</bool>
 </resources>
