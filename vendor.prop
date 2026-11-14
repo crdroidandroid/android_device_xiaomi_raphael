@@ -21,3 +21,8 @@ persist.vendor.fingerprint.udfps.control_illumination=true
 # DRM_MODE_FLAG_CMD_MODE_PANEL bit; the 6.12 kernel reports the panel mode
 # through panel_mode_caps instead, so force doze support for this cmd panel.
 vendor.display.override_doze_mode=1
+
+# Refresh rate switching
+ro.surface_flinger.set_idle_timer_ms=3000
+ro.surface_flinger.set_touch_timer_ms=300
+ro.surface_flinger.use_content_detection_for_refresh_rate=true
