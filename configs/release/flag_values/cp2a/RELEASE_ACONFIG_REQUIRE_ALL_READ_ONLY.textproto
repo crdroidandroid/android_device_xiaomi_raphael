@@ -1,0 +1,8 @@
+# Permit READ_WRITE aconfig flags, so the SystemUI scene_container and
+# dual_shade overrides (aconfig/cp2a/com.android.systemui) can stay disabled
+# by default but be turned on at runtime with aflags. Flags without an
+# explicit READ_WRITE value keep the READ_ONLY default.
+name: "RELEASE_ACONFIG_REQUIRE_ALL_READ_ONLY"
+value: {
+  bool_value: false
+}
