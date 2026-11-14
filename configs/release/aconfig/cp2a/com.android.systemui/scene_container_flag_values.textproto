@@ -4,5 +4,5 @@ flag_value {
   package: "com.android.systemui"
   name: "scene_container"
   state: DISABLED
-  permission: READ_ONLY
+  permission: READ_WRITE
 }
