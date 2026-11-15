@@ -1,0 +1,6 @@
+id=raphael_dualshade
+name=Dual shade (raphael)
+version=v2
+versionCode=2
+author=ergdevops
+description=Turns on SystemUI's scene container and dual shade (separate notification and Quick Settings shades). Reboot after installing or removing. Off by default in the ROM because the shade is less smooth and can race the fingerprint unlock. Needs a build with read-write flags.
