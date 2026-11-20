@@ -23,7 +23,7 @@ constexpr int kDspTimeoutMs = 200;
 // TA commands go to the kernel log as well as logcat: logcat's main buffer
 // rotates within hours on this ROM, and a command that never returns from
 // TrustZone must still be identifiable afterwards (pstore keeps the kernel
-// log across a forced reset). Each command logs a start and an end line.
+// log across a forced reset). Failed or slow commands are logged.
 void kmsg(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 void kmsg(const char* fmt, ...) {
     static int fd = open("/dev/kmsg", O_WRONLY | O_CLOEXEC);
@@ -182,13 +182,16 @@ int Core::invoke(Payload& payload) {
     std::lock_guard<std::mutex> lock(mTaLock);
     payload.clearReinit();
     const uint32_t target = payload.target(), id = payload.id();
-    kmsg("ta %u/%u start\n", target, id);
+    // Only failed or slow commands go to the kernel log; logging every start
+    // and end added dozens of lines per unlock. A command that never returns
+    // still shows up as the HAL (and so the unlock) hanging.
     auto t0 = std::chrono::steady_clock::now();
     int rc = mHw.taSend(payload.data(), payload.size());
     long ms = std::chrono::duration_cast<std::chrono::milliseconds>(
                       std::chrono::steady_clock::now() - t0).count();
-    kmsg("ta %u/%u end rc=%d result=%d %ldms\n", target, id, rc,
-         rc == 0 ? payload.result() : 0, ms);
+    if (rc != 0 || ms >= 1000)
+        kmsg("ta %u/%u end rc=%d result=%d %ldms\n", target, id, rc,
+             rc == 0 ? payload.result() : 0, ms);
     if (rc != 0) return rc;
     if (payload.reinitRequested()) {
         // The stock HAL re-runs the whole init on this flag. Keep the command
