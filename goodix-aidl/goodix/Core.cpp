@@ -197,6 +197,9 @@ int Core::invoke(Payload& payload) {
         // The stock HAL re-runs the whole init on this flag. Keep the command
         // failure visible instead of recursing into init from a worker press.
         GFLOG(WARN, "TA requested a HAL re-init");
+        // Forget the sensor state so the next press sends WAKE (and RESET
+        // if the TA asks for it) instead of capturing on a stale state.
+        mSensor = SensorState::kUnknown;
     }
     return payload.result();
 }
@@ -434,9 +437,18 @@ void Core::setSessionActive(bool active) {
     mKeepAwake = active;
     if (active) {
         (void)wake();
-    } else {
-        (void)sleepSensor();
+        return;
     }
+    // A press still running owns the sensor until its STOP_CAPTURE: putting
+    // the sensor to sleep in the middle of it (the session closes as soon as
+    // onAuthenticated is delivered) left the TA asking for a re-init, and
+    // every later press failed with 0x401. The worker puts it to sleep when
+    // the press is done.
+    {
+        std::lock_guard<std::mutex> lock(mLock);
+        if (mPressBusy) return;
+    }
+    (void)sleepSensor();
 }
 
 void Core::waitIdle() {
@@ -493,6 +505,9 @@ void Core::workerLoop() {
             std::lock_guard<std::mutex> lock(mLock);
             mPressBusy = false;
         }
+        // The session may have closed while the press ran (see
+        // setSessionActive); sleep the sensor now that it is free.
+        if (!mKeepAwake) (void)sleepSensor();
         mCv.notify_all();
     }
 }
