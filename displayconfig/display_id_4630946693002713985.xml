@@ -306,17 +306,6 @@
         <thermalStatusLimit>critical</thermalStatusLimit>
         <!-- Low power mode limitation for HBM -->
         <allowInLowPowerMode>true</allowInLowPowerMode>
-        <minimumHdrPercentOfScreen>0</minimumHdrPercentOfScreen>
-        <sdrHdrRatioMap>
-            <point>
-                <sdrNits>2.0</sdrNits>
-                <hdrRatio>2.25</hdrRatio>
-            </point>
-            <point>
-                <sdrNits>600.0</sdrNits>
-                <hdrRatio>2.25</hdrRatio>
-            </point>
-        </sdrHdrRatioMap>
     </highBrightnessMode>
     <screenBrightnessRampFastDecrease>0.7834646</screenBrightnessRampFastDecrease>
     <screenBrightnessRampFastIncrease>0.7834646</screenBrightnessRampFastIncrease>
