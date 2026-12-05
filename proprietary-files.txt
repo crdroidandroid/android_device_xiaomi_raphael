@@ -220,7 +220,8 @@ vendor/etc/camera/golden_rear_dc_cal_wu.bin
 vendor/etc/camera/hdr_ui9_params.config
 vendor/etc/camera/lf_facerank_model.bin
 vendor/etc/camera/mibokeh_855_opencl.bin
-vendor/etc/camera/mibokeh_855_parameter.bin
+# Edited for Mesa rusticl: work-group sizes above 512 removed (vendor repo commit), pinned
+vendor/etc/camera/mibokeh_855_parameter.bin|57560bc0cafe4d2e484847df49f4119d295b6f28
 vendor/etc/camera/model_back.dlc
 vendor/etc/camera/model_front.dlc
 vendor/etc/camera/sceneDetection.xml
