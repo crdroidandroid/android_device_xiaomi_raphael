@@ -4,6 +4,13 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+# Video runs on Codec2 only and android.hardware.media.omx is not in the
+# VINTF manifest, so the OMX service base_vendor.mk adds for shipping API
+# <= 33 can't register and only idles. Set here, not in device.mk: the
+# product config includes this file's body before any inherited makefile,
+# and base_vendor.mk (via full_base_telephony.mk) reads it.
+TARGET_SUPPORTS_OMX_SERVICE := false
+
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
