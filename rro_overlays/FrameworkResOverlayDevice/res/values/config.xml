@@ -383,4 +383,17 @@
 
     <!-- Type of the double tap sensor. Empty if double tap is not supported. -->
     <string name="config_dozeDoubleTapSensorType" translatable="false">org.lineageos.sensor.double_tap</string>
+
+    <!-- Default list of files pinned by the Pinner Service. Here, not in
+         sm8150-common, because the SystemUI package name is per ROM:
+         DerpFest installs it as SystemUIFundamental. -->
+    <string-array translatable="false" name="config_defaultPinnerServiceFiles">
+        <item>"/system/framework/framework.jar"</item>
+        <item>"/system/framework/services.jar"</item>
+        <item>"/apex/com.android.art/javalib/core-oj.jar"</item>
+        <item>"/apex/com.android.art/javalib/core-libart.jar"</item>
+        <item>"/system_ext/priv-app/SystemUIFundamental/SystemUIFundamental.apk"</item>
+        <item>"/system_ext/priv-app/SystemUIFundamental/oat/arm64/SystemUIFundamental.odex"</item>
+        <item>"/system/bin/surfaceflinger"</item>
+    </string-array>
 </resources>
