@@ -1,16 +1,17 @@
 # Unpinned blobs from raphael-user 11 RKQ1.200826.002 V12.5.2.0.RFKMIXM release-keys
 
-# ACDB
+# ACDB - adsp_avs_config, Global, Headset and Speaker add the Dolby DAP DSP module and its calibration
+# (pinned stock|modified; generated from these stock files by raphael-6-12/notes tools/dolby/build_test_acdb.py)
 vendor/etc/acdbdata/Forte/Forte_Bluetooth_cal.acdb
 vendor/etc/acdbdata/Forte/Forte_Codec_cal.acdb
 vendor/etc/acdbdata/Forte/Forte_General_cal.acdb
-vendor/etc/acdbdata/Forte/Forte_Global_cal.acdb
+vendor/etc/acdbdata/Forte/Forte_Global_cal.acdb|0a2dcd9c27894f7d326bb8f427cc60017553b818|6e9979cff501a4358c13076492037991a385623d
 vendor/etc/acdbdata/Forte/Forte_Handset_cal.acdb
 vendor/etc/acdbdata/Forte/Forte_Hdmi_cal.acdb
-vendor/etc/acdbdata/Forte/Forte_Headset_cal.acdb
-vendor/etc/acdbdata/Forte/Forte_Speaker_cal.acdb
+vendor/etc/acdbdata/Forte/Forte_Headset_cal.acdb|b67b8494f1d3c9934c6d8d36e941d8a100462f97|c1650710457e2713afb1ae4ed48631178c0b5d52
+vendor/etc/acdbdata/Forte/Forte_Speaker_cal.acdb|38cc8fe2c9f83434a74440d97b318f16f224429f|e7f3a135c9aa6c69f06a65c90d2babdef72eeec6
 vendor/etc/acdbdata/Forte/Forte_workspaceFile.qwsp
-vendor/etc/acdbdata/adsp_avs_config.acdb
+vendor/etc/acdbdata/adsp_avs_config.acdb|31429a20327b5cb5d3f0dd0b5f04a0f639e8f94b|2cc9b58e9b8e693a993e93df8c4ee927f7d6642d
 
 # ADSP modules
 vendor/lib/rfsa/adsp/dirac_resource.dar
