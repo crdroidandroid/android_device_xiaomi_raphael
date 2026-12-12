@@ -11,6 +11,10 @@ TARGET_IS_LEGACY := true
 # Fingerprint service comes from goodix-aidl/ in this tree.
 TARGET_PROVIDES_FINGERPRINT_HAL := true
 
+# Dolby Codec2 decoders and spatial audio (hardware/dolby, wired up in
+# sm8150-common's msmnile.mk). Has to be set before msmnile.mk is inherited.
+TARGET_USES_DOLBY := true
+
 # Inherit from sm8150-common
 $(call inherit-product, device/xiaomi/sm8150-common/msmnile.mk)
 
