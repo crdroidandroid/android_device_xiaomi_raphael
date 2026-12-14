@@ -26,7 +26,8 @@ PRODUCT_AAPT_PREF_CONFIG := xxhdpi
 # Audio
 PRODUCT_PACKAGES += \
     audio.primary.msmnile \
-    audio_amplifier.msmnile
+    audio_amplifier.msmnile \
+    libadm
 
 # Audio configs
 PRODUCT_COPY_FILES += \

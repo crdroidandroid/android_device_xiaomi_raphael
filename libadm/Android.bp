@@ -1,0 +1,9 @@
+// OSS replacement for the proprietary vendor libadm.so (see adm.c)
+cc_library_shared {
+    name: "libadm",
+    vendor: true,
+    srcs: ["adm.c"],
+    cflags: ["-Wall", "-Werror"],
+    header_libs: ["libhardware_headers"],
+    shared_libs: ["libcutils", "liblog", "libtinyalsa", "libdl"],
+}
