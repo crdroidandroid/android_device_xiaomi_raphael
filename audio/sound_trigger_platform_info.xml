@@ -42,7 +42,7 @@
         <param enable_failure_detection="false" />
         <param support_device_switch="false" />
         <!-- Transition will only occur if execution_type="DYNAMIC" -->
-        <param transit_to_adsp_on_playback="true" />
+        <param transit_to_adsp_on_playback="false" />
         <param transit_to_adsp_on_battery_charging="false" />
         <!-- Below backend params must match with port used in mixer path file -->
         <!-- param used to configure backend sample rate, format and channels -->
