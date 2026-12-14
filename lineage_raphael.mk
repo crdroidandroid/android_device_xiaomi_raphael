@@ -11,6 +11,12 @@
 # and base_vendor.mk (via full_base_telephony.mk) reads it.
 TARGET_SUPPORTS_OMX_SERVICE := false
 
+# CAS: base_vendor.mk adds the 32-bit HIDL cas@1.2 service for shipping API
+# <= 33, and it overrides the 64-bit AIDL CAS apex (com.android.hardware.cas)
+# that base_vendor.mk installs for every device. Drop the HIDL one so the apex
+# installs. Same placement reason as above.
+TARGET_REQUIRES_HIDL_CAS_HAL := false
+
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
