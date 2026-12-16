@@ -38,6 +38,9 @@ def mpbase_use_padding_shim(ctx, file, file_path, *args, **kwargs):
 blob_fixups: blob_fixups_user_type = {
     'vendor/etc/init/init.batterysecret.rc': blob_fixup()
         .regex_replace('.*seclabel u:r:batterysecret:s0\n', ''),
+    # The HAL skips its thermal-engine client if a setting is off; make that branch unconditional.
+    'vendor/lib64/hw/camera.qcom.so': blob_fixup()
+        .sig_replace('01 69 30 B6 22 2E 00 94', '48 03 00 14 22 2E 00 94'),
     'vendor/lib64/camera/components/com.qti.node.watermark.so': blob_fixup()
         .add_needed('libpiex_shim.so'),
     'vendor/lib64/libmpbase.so': blob_fixup()
