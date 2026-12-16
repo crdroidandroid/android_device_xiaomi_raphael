@@ -81,6 +81,10 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/qdcm/,$(TARGET_COPY_OUT_VENDOR)/etc)
 
+# Thermal
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/thermal_info_config.json:$(TARGET_COPY_OUT_VENDOR)/etc/thermal_info_config.json
+
 # Display device config
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/displayconfig/display_id_4630946693002713985.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/display_id_4630946693002713985.xml \
