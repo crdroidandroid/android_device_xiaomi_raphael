@@ -4,6 +4,7 @@
   {
    "Name": "quiet_therm",
    "Type": "UNKNOWN",
+   "LogLevel": 1,
    "Hidden": true,
    "HotThreshold": [
     "NAN",
@@ -20,6 +21,7 @@
   {
    "Name": "battery",
    "Type": "UNKNOWN",
+   "LogLevel": 1,
    "Hidden": true,
    "HotThreshold": [
     "NAN",
@@ -36,6 +38,7 @@
   {
    "Name": "VIRTUAL-SKIN",
    "Type": "SKIN",
+   "LogLevel": 1,
    "Hidden": false,
    "VirtualSensor": true,
    "Formula": "WEIGHTED_AVG",
@@ -74,6 +77,7 @@
   {
    "Name": "VIRTUAL-SKIN-DEFAULT",
    "Type": "UNKNOWN",
+   "LogLevel": 1,
    "Hidden": true,
    "VirtualSensor": true,
    "Formula": "WEIGHTED_AVG",
@@ -498,6 +502,7 @@
   {
    "Name": "VIRTUAL-SKIN-GAME",
    "Type": "UNKNOWN",
+   "LogLevel": 1,
    "Hidden": true,
    "VirtualSensor": true,
    "Formula": "WEIGHTED_AVG",
@@ -922,6 +927,7 @@
   {
    "Name": "VIRTUAL-BATT-0",
    "Type": "UNKNOWN",
+   "LogLevel": 2,
    "Hidden": true,
    "VirtualSensor": true,
    "Formula": "WEIGHTED_AVG",
@@ -1026,6 +1032,7 @@
   {
    "Name": "VIRTUAL-BATT-1",
    "Type": "UNKNOWN",
+   "LogLevel": 1,
    "Hidden": true,
    "VirtualSensor": true,
    "Formula": "WEIGHTED_AVG",
@@ -1130,6 +1137,7 @@
   {
    "Name": "soc",
    "Type": "UNKNOWN",
+   "LogLevel": 1,
    "Hidden": true,
    "HotThreshold": [
     "NAN",
