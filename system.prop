@@ -1,0 +1,4 @@
+# Camera
+# The MIUI camera app sizes its text recognition stream from the end of the
+# size list, which is 4208x3120 on camera 120. Make it use the preview size.
+algo_upgrade_index=99
