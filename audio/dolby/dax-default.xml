@@ -356,7 +356,7 @@
         <include ieq_preset="2"/>
         <ieq-enable value="false"/>
         <ieq-amount value="6"/>
-        <calibration-boost value="0"/>
+        <calibration-boost value="110"/>
         <dialog-enhancer-enable value="false"/>
         <dialog-enhancer-amount value="4"/>
         <dialog-enhancer-ducking value="0"/>
@@ -457,7 +457,7 @@
         <include ieq_preset="2"/>
         <ieq-enable value="false"/>
         <ieq-amount value="6"/>
-        <calibration-boost value="0"/>
+        <calibration-boost value="110"/>
         <dialog-enhancer-enable value="true"/>
         <dialog-enhancer-amount value="4"/>
         <dialog-enhancer-ducking value="0"/>
@@ -558,7 +558,7 @@
         <include ieq_preset="2"/>
         <ieq-enable value="false"/>
         <ieq-amount value="6"/>
-        <calibration-boost value="0"/>
+        <calibration-boost value="110"/>
         <dialog-enhancer-enable value="false"/>
         <dialog-enhancer-amount value="6"/>
         <dialog-enhancer-ducking value="0"/>
@@ -659,7 +659,7 @@
         <include ieq_preset="3"/>
         <ieq-enable value="false"/>
         <ieq-amount value="6"/>
-        <calibration-boost value="0"/>
+        <calibration-boost value="110"/>
         <dialog-enhancer-enable value="false"/>
         <dialog-enhancer-amount value="6"/>
         <dialog-enhancer-ducking value="0"/>
@@ -760,7 +760,7 @@
         <include ieq_preset="2"/>
         <ieq-enable value="false"/>
         <ieq-amount value="6"/>
-        <calibration-boost value="0"/>
+        <calibration-boost value="110"/>
         <dialog-enhancer-enable value="true"/>
         <dialog-enhancer-amount value="6"/>
         <dialog-enhancer-ducking value="0"/>
@@ -861,7 +861,7 @@
         <include ieq_preset="2"/>
         <ieq-enable value="false"/>
         <ieq-amount value="6"/>
-        <calibration-boost value="0"/>
+        <calibration-boost value="110"/>
         <dialog-enhancer-enable value="true"/>
         <dialog-enhancer-amount value="6"/>
         <dialog-enhancer-ducking value="0"/>
@@ -962,7 +962,7 @@
         <include ieq_preset="2"/>
         <ieq-enable value="false"/>
         <ieq-amount value="6"/>
-        <calibration-boost value="0"/>
+        <calibration-boost value="110"/>
         <dialog-enhancer-enable value="false"/>
         <dialog-enhancer-amount value="6"/>
         <dialog-enhancer-ducking value="0"/>
@@ -1063,7 +1063,7 @@
         <include ieq_preset="3"/>
         <ieq-enable value="false"/>
         <ieq-amount value="6"/>
-        <calibration-boost value="0"/>
+        <calibration-boost value="110"/>
         <dialog-enhancer-enable value="false"/>
         <dialog-enhancer-amount value="6"/>
         <dialog-enhancer-ducking value="0"/>
@@ -1164,7 +1164,7 @@
         <include ieq_preset="1"/>
         <ieq-enable value="false"/>
         <ieq-amount value="5"/>
-        <calibration-boost value="0"/>
+        <calibration-boost value="110"/>
         <dialog-enhancer-enable value="false"/>
         <dialog-enhancer-amount value="9"/>
         <dialog-enhancer-ducking value="0"/>
@@ -1265,7 +1265,7 @@
         <include ieq_preset="1"/>
         <ieq-enable value="false"/>
         <ieq-amount value="5"/>
-        <calibration-boost value="0"/>
+        <calibration-boost value="110"/>
         <dialog-enhancer-enable value="true"/>
         <dialog-enhancer-amount value="9"/>
         <dialog-enhancer-ducking value="0"/>
@@ -1356,9 +1356,9 @@
     <data>
       <audio-optimizer-bands>
         <band_optimizer frequency="47" gain_left="-320" gain_right="-320"/>
-        <band_optimizer frequency="141" gain_left="-192" gain_right="-192"/>
-        <band_optimizer frequency="234" gain_left="-128" gain_right="-128"/>
-        <band_optimizer frequency="328" gain_left="-64" gain_right="-64"/>
+        <band_optimizer frequency="141" gain_left="30" gain_right="30"/>
+        <band_optimizer frequency="234" gain_left="45" gain_right="45"/>
+        <band_optimizer frequency="328" gain_left="3" gain_right="3"/>
         <band_optimizer frequency="469" gain_left="-24" gain_right="-24"/>
         <band_optimizer frequency="656" gain_left="-9" gain_right="-9"/>
         <band_optimizer frequency="844" gain_left="6" gain_right="6"/>
@@ -1378,10 +1378,10 @@
       </audio-optimizer-bands>
       <regulator-tuning>
         <band_regulator frequency="47" threshold_low="-1144" threshold_high="-952" isolated_band="true"/>
-        <band_regulator frequency="141" threshold_low="-576" threshold_high="-384" isolated_band="true"/>
-        <band_regulator frequency="234" threshold_low="-448" threshold_high="-256" isolated_band="true"/>
-        <band_regulator frequency="328" threshold_low="-320" threshold_high="-128" isolated_band="true"/>
-        <band_regulator frequency="469" threshold_low="-256" threshold_high="-64" isolated_band="true"/>
+        <band_regulator frequency="141" threshold_low="-192" threshold_high="0" isolated_band="true"/>
+        <band_regulator frequency="234" threshold_low="-192" threshold_high="0" isolated_band="true"/>
+        <band_regulator frequency="328" threshold_low="-192" threshold_high="0" isolated_band="true"/>
+        <band_regulator frequency="469" threshold_low="-192" threshold_high="0" isolated_band="true"/>
         <band_regulator frequency="656" threshold_low="-192" threshold_high="0" isolated_band="true"/>
         <band_regulator frequency="844" threshold_low="-192" threshold_high="0" isolated_band="true"/>
         <band_regulator frequency="1031" threshold_low="-192" threshold_high="0" isolated_band="true"/>
@@ -1456,9 +1456,9 @@
     <data>
       <audio-optimizer-bands>
         <band_optimizer frequency="47" gain_left="-320" gain_right="-320"/>
-        <band_optimizer frequency="141" gain_left="-192" gain_right="-192"/>
-        <band_optimizer frequency="234" gain_left="-128" gain_right="-128"/>
-        <band_optimizer frequency="328" gain_left="-64" gain_right="-64"/>
+        <band_optimizer frequency="141" gain_left="30" gain_right="30"/>
+        <band_optimizer frequency="234" gain_left="45" gain_right="45"/>
+        <band_optimizer frequency="328" gain_left="3" gain_right="3"/>
         <band_optimizer frequency="469" gain_left="-24" gain_right="-24"/>
         <band_optimizer frequency="656" gain_left="-9" gain_right="-9"/>
         <band_optimizer frequency="844" gain_left="6" gain_right="6"/>
@@ -1478,10 +1478,10 @@
       </audio-optimizer-bands>
       <regulator-tuning>
         <band_regulator frequency="47" threshold_low="-1144" threshold_high="-952" isolated_band="true"/>
-        <band_regulator frequency="141" threshold_low="-576" threshold_high="-384" isolated_band="true"/>
-        <band_regulator frequency="234" threshold_low="-448" threshold_high="-256" isolated_band="true"/>
-        <band_regulator frequency="328" threshold_low="-320" threshold_high="-128" isolated_band="true"/>
-        <band_regulator frequency="469" threshold_low="-256" threshold_high="-64" isolated_band="true"/>
+        <band_regulator frequency="141" threshold_low="-192" threshold_high="0" isolated_band="true"/>
+        <band_regulator frequency="234" threshold_low="-192" threshold_high="0" isolated_band="true"/>
+        <band_regulator frequency="328" threshold_low="-192" threshold_high="0" isolated_band="true"/>
+        <band_regulator frequency="469" threshold_low="-192" threshold_high="0" isolated_band="true"/>
         <band_regulator frequency="656" threshold_low="-192" threshold_high="0" isolated_band="true"/>
         <band_regulator frequency="844" threshold_low="-192" threshold_high="0" isolated_band="true"/>
         <band_regulator frequency="1031" threshold_low="-192" threshold_high="0" isolated_band="true"/>
@@ -1555,9 +1555,9 @@
     <data>
       <audio-optimizer-bands>
         <band_optimizer frequency="47" gain_left="-320" gain_right="-320"/>
-        <band_optimizer frequency="141" gain_left="-192" gain_right="-192"/>
-        <band_optimizer frequency="234" gain_left="-128" gain_right="-128"/>
-        <band_optimizer frequency="328" gain_left="-64" gain_right="-64"/>
+        <band_optimizer frequency="141" gain_left="30" gain_right="30"/>
+        <band_optimizer frequency="234" gain_left="45" gain_right="45"/>
+        <band_optimizer frequency="328" gain_left="3" gain_right="3"/>
         <band_optimizer frequency="469" gain_left="-24" gain_right="-24"/>
         <band_optimizer frequency="656" gain_left="-9" gain_right="-9"/>
         <band_optimizer frequency="844" gain_left="6" gain_right="6"/>
@@ -1577,10 +1577,10 @@
       </audio-optimizer-bands>
       <regulator-tuning>
         <band_regulator frequency="47" threshold_low="-1144" threshold_high="-952" isolated_band="true"/>
-        <band_regulator frequency="141" threshold_low="-576" threshold_high="-384" isolated_band="true"/>
-        <band_regulator frequency="234" threshold_low="-448" threshold_high="-256" isolated_band="true"/>
-        <band_regulator frequency="328" threshold_low="-320" threshold_high="-128" isolated_band="true"/>
-        <band_regulator frequency="469" threshold_low="-256" threshold_high="-64" isolated_band="true"/>
+        <band_regulator frequency="141" threshold_low="-192" threshold_high="0" isolated_band="true"/>
+        <band_regulator frequency="234" threshold_low="-192" threshold_high="0" isolated_band="true"/>
+        <band_regulator frequency="328" threshold_low="-192" threshold_high="0" isolated_band="true"/>
+        <band_regulator frequency="469" threshold_low="-192" threshold_high="0" isolated_band="true"/>
         <band_regulator frequency="656" threshold_low="-192" threshold_high="0" isolated_band="true"/>
         <band_regulator frequency="844" threshold_low="-192" threshold_high="0" isolated_band="true"/>
         <band_regulator frequency="1031" threshold_low="-192" threshold_high="0" isolated_band="true"/>
