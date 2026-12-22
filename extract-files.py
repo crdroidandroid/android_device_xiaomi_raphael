@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+import hashlib
 import os
 
 from extract_utils.fixups_blob import (
@@ -35,7 +36,107 @@ def mpbase_use_padding_shim(ctx, file, file_path, *args, **kwargs):
     os.remove(syms)
 
 
+def byte_patch(sha_in, sha_out, patches):
+    # Write raw bytes at file offsets, checking the stock and the patched
+    # SHA-256 so a different blob is rejected instead of corrupted.
+    def fixup(ctx, file, file_path, *args, **kwargs):
+        with open(file_path, 'rb') as f:
+            data = bytearray(f.read())
+        if hashlib.sha256(data).hexdigest() != sha_in:
+            raise ValueError(f'{file_path}: unexpected stock blob')
+        for offset, new in patches:
+            new = bytes.fromhex(new)
+            data[offset:offset + len(new)] = new
+        if hashlib.sha256(data).hexdigest() != sha_out:
+            raise ValueError(f'{file_path}: patch result mismatch')
+        with open(file_path, 'wb') as f:
+            f.write(data)
+
+    return fixup
+
+
+# Camera smoothness and stability patches by QCerberusQ (Boreas), module v1.7.
+CHI_OVERRIDE_PATCHES = [
+    # Camera 120: the wide camera is no longer always on.
+    (0x39654, '00000000'),
+    # Pipeline deactivate: skip only the wide camera's hardware stream-off,
+    # and keep its RAW buffers for a multi-frame photo still in progress.
+    (0xe52bc, 'c00600d1e00400b4e2db40f9404040f9010040f91f2003d5'),
+    (0xe5704, '0d000014'),
+    (0xe599c, '10feff17'),
+    # Zoom dial: wake the ultra-wide only below 0.98x instead of 1.4x.
+    (0xc157c, 'f1fde7f2'),
+    # A video request from another app with only preview and video streams
+    # drops the EIS3 template whose photo target crashed the HAL.
+    (0xf27f0, '01e8ff54'),
+    # After a photo on camera 120, run the preview at 8-20 fps for about
+    # 2 s so the photo finishes sooner (code in the unused segment tail).
+    (0x122ba0, '901f41b91f06007181000054110900f0d005805230020fb9f30315aaedfdfe17'
+               '090900f02a014fb9aa010034770000b54a0500512a010fb95fa10071080100'
+               '54220100108b2740f9800340f9a10080522100a0724300805260013fd67c02'
+               '40b90c08ff170800000014000000'),
+    (0xe236c, '0d020114'),
+    (0xe4c2c, 'e5f70014'),
+]
+
+ARCSAT_PATCHES = [
+    # Fallback judge: with the wide camera as master at about 2x or more,
+    # use its own lux; use the tele camera's own focus distance when the
+    # tele camera is in use. Unused debug log calls make room for the code.
+    (0x3650, '2a134ab9303744bd11f02f1e0022311e40a9417a25000014'),
+    (0x36f4, '0a0000147b029b1a264b3b8bca9449bd2aef09bd2b0b4ab95f0900716009427a'
+             '8c16931a18000014'),
+    (0x3774, '0b000014274b2c8be2a849b922eb09b9b9ffff17ec6644b9ec978c1aec6604b9'
+             '9f210071ec379f1a04030014'),
+    (0x39a0, '1f2003d5'),
+    (0x3a30, '1f2003d5'),
+    (0x3a68, '1f2003d5'),
+    (0x3e98, '1f2003d5'),
+    # UpdateLPM: standby for the camera that is not in use at 0.6x and 2x
+    # (one active frame in 16), tele standby in low-light fallback.
+    (0x435c, '45050054'),
+    (0x4368, '88124ab9890a4ab98bb244f90a03180b1f01096b00014a7aea179f1a7f0100f1'
+             '001b417aea038a1a784600b96a5200b9765e00b91f01096b0009417a600940fa'
+             'f8fcff174c0000346c5e00b9'),
+    (0x43b8, '685240b928010034e86244b908050011e86204b91f0d0072810000547f5200b9'
+             '020000141f2003d5'),
+    (0x4400, '0a0000144028291e0820201e650000547f5200b9ddfcff1788124ab9890a4ab9'
+             '8bb244f9deffff17'),
+    (0x4728, '1f2003d5'),
+]
+
+# Front camera auto-HDR: keep a 0 degree angle at 0 instead of 360, which
+# the ArcSoft library rejected with the phone on its side.
+AIASD_PATCHES = [
+    (0x51ec, 'a97c40b9'),
+    (0x51f4, '3ba10551'),
+    (0x5214, '2409407a'),
+    (0x521c, '39059b5a'),
+]
+
+
 blob_fixups: blob_fixups_user_type = {
+    'vendor/lib64/hw/com.qti.chi.override.so': blob_fixup()
+        .call(byte_patch(
+            '23a5561ee8508b6715956a6c8d6bc7a5114a0bdddbee5db050177ecb33cc7ff0',
+            'a975e2cd2a15d576293e8e11950ee82534e94de7db656810d0681b7b02b3cb4e',
+            CHI_OVERRIDE_PATCHES)),
+    'vendor/lib64/libarcsat.so': blob_fixup()
+        .call(byte_patch(
+            'f0c19342d7219e5d1d861098acbb4a4ff43a7324ee6e3bace0ce49ba1b9b2762',
+            'e37c1f46dcc5f5cd976ec7b7d408a46eb207a2168519d6e9251232feced27c5f',
+            ARCSAT_PATCHES)),
+    # Preview frames skip distortion correction; photos are still corrected.
+    'vendor/lib64/camera/components/com.altek.node.distortioncorrection.so': blob_fixup()
+        .call(byte_patch(
+            'c56ea94509856429512670c022a67e5625c6dee2ac6fa9c6a707db4dabbb4e9e',
+            '6a2c763769b9101214f883eed984d93a86c0c859b788c5ee35234a26e1c52997',
+            [(0x6bfc, '8a060014')])),
+    'vendor/lib64/camera/components/com.mi.node.aiasd.so': blob_fixup()
+        .call(byte_patch(
+            '31429f2eaf13a0beee0a6cd5309589769624e15f2c4c9cab80fa2608fda20bf3',
+            '52f5796ff56fb32e0aea512202a115a0e59642db4debe149ae9a06b2601a7629',
+            AIASD_PATCHES)),
     'vendor/etc/init/init.batterysecret.rc': blob_fixup()
         .regex_replace('.*seclabel u:r:batterysecret:s0\n', ''),
     # The HAL skips its thermal-engine client if a setting is off; make that branch unconditional.
