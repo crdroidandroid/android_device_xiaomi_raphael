@@ -115,6 +115,32 @@ AIASD_PATCHES = [
 ]
 
 
+# Front camera remosaic client/server, built against a 2019 libbinder.
+REMOSAIC_PATCHES = [
+    # android::Parcel grew from 104 to 112 bytes: give the two Parcels on
+    # BpRemosaicDaemon::request()'s stack room of their own.
+    (0xcee8, 'ff030ed1'),
+    (0xcf20, 'e0830b91'),
+    (0xcf28, 'e0030991'),
+    (0xcf88, 'e0830b91'),
+    (0xcfa4, 'e2830b91'),
+    (0xcfc0, 'e2830b91e3030991'),
+    (0xcfd8, 'e0030991'),
+    (0xcfe0, 'e0030991'),
+    (0xcffc, 'e0030991'),
+    (0xd004, 'e0830b91'),
+    (0xd028, 'ff030e91'),
+    # Received fds belong to the Parcel and fdsan aborts on a second close:
+    # dup them (code in the unused segment tail, covered by the longer LOAD).
+    (0x98, '440b0100'),
+    (0xa0, '440b0100'),
+    (0xc5b0, '5c110094'),
+    (0xc7d4, 'd3100094'),
+    (0xc7e0, 'd0100094'),
+    (0x10b20, 'fd7bbfa9c7dcff97a000f837c1808052020080d2280380d2010000d4fd7bc1a8c0035fd6'),
+]
+
+
 blob_fixups: blob_fixups_user_type = {
     'vendor/lib64/hw/com.qti.chi.override.so': blob_fixup()
         .call(byte_patch(
@@ -137,6 +163,11 @@ blob_fixups: blob_fixups_user_type = {
             '31429f2eaf13a0beee0a6cd5309589769624e15f2c4c9cab80fa2608fda20bf3',
             '52f5796ff56fb32e0aea512202a115a0e59642db4debe149ae9a06b2601a7629',
             AIASD_PATCHES)),
+    'vendor/lib64/libremosaic_daemon.so': blob_fixup()
+        .call(byte_patch(
+            '43ba1a910dbda643f871ed0f79c5479501bcb35b38183bc4d7d84df87a4ebc3b',
+            '47f6d6de1cf64919f9776a3301d3277bdb4b6573da3b06e78476c0d593471223',
+            REMOSAIC_PATCHES)),
     'vendor/etc/init/init.batterysecret.rc': blob_fixup()
         .regex_replace('.*seclabel u:r:batterysecret:s0\n', ''),
     # The HAL skips its thermal-engine client if a setting is off; make that branch unconditional.
