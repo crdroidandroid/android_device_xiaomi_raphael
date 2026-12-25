@@ -396,4 +396,8 @@
         <item>"/system_ext/priv-app/SystemUIFundamental/oat/arm64/SystemUIFundamental.odex"</item>
         <item>"/system/bin/surfaceflinger"</item>
     </string-array>
+
+    <!-- Offer "Swipe up to use Face Unlock", enabled by default, so the pop-up camera only comes
+         out on demand -->
+    <bool name="config_faceAuthOnSecurityView">true</bool>
 </resources>
