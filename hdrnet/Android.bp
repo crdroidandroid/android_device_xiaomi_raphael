@@ -1,0 +1,27 @@
+//
+// SPDX-FileCopyrightText: 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Rear three-frame HDR. Takes the place of ArcSoft's library, which is
+// shipped as libarcsoft_high_dynamic_rangO and used for everything else.
+cc_library_shared {
+    name: "libarcsoft_high_dynamic_range",
+    srcs: ["shim.cpp"],
+    // Not tracked by the build: touch shim.cpp after changing weights.bin.
+    local_include_dirs: ["."],
+    cflags: [
+        "-DWEIGHTS=\"weights.bin\"",
+        "-O3",
+        "-ffast-math",
+        "-march=armv8.2-a+fp16",
+        "-mtune=cortex-a76",
+        "-Wall",
+    ],
+    cpp_std: "c++20",
+    cppflags: ["-fexceptions"],
+    shared_libs: ["liblog"],
+    required: ["libarcsoft_high_dynamic_rangO"],
+    compile_multilib: "64",
+    vendor: true,
+}

@@ -135,6 +135,8 @@ ARCSOFT_HDR_PATCHES = [
     # Guess covers too little of the picture: continue with no movement.
     (0x5a900, '006b1614'),
     (0x5f5500, '00e4006f01106e1ea0033aada183983ca087396dff94e917'),
+    # New name (SONAME ends in rangO.so): hdrnet/ has the original one.
+    (0x1a14, '4f'),
 ]
 
 # Front camera remosaic client/server, built against a 2019 libbinder.
@@ -169,10 +171,10 @@ blob_fixups: blob_fixups_user_type = {
             '23a5561ee8508b6715956a6c8d6bc7a5114a0bdddbee5db050177ecb33cc7ff0',
             '88e49e97635bbfb31c50a440a3f3911a03b66d4d697e384adb38ebf79002c4d7',
             CHI_OVERRIDE_PATCHES)),
-    'vendor/lib64/libarcsoft_high_dynamic_range.so': blob_fixup()
+    'vendor/lib64/libarcsoft_high_dynamic_rangO.so': blob_fixup()
         .call(byte_patch(
             '5d13827a24e5583da8def3f34974648628e775c31932928bac1ec66c91f20513',
-            'd0077c05e58eb3d89605a6e2611fa371066094aa802e10fc202f020ce2808814',
+            '0b1e42d858b8a886393124b7cdbf55701b0d1697fcbaf91c361f5037ec63184a',
             ARCSOFT_HDR_PATCHES)),
     'vendor/lib64/libarcsat.so': blob_fixup()
         .call(byte_patch(

@@ -1,0 +1,8 @@
+weights.bin was trained on the HDR+ burst photography dataset
+(https://hdrplusdata.org), licensed under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/). Pictures were resized and
+turned into three simulated exposures for training.
+
+S. W. Hasinoff, D. Sharlet, R. Geiss, A. Adams, J. T. Barron, F. Kainz,
+J. Chen, M. Levoy, "Burst photography for high dynamic range and low-light
+imaging on mobile cameras", ACM Transactions on Graphics 35(6), 2016.

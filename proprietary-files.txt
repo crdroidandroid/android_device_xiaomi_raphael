@@ -95,7 +95,7 @@ vendor/lib64/libarcsoft_dualcam_refocus.so
 vendor/lib64/libarcsoft_dualcam_refocus_front.so;DISABLE_CHECKELF
 vendor/lib64/libarcsoft_dualcam_refocus_rear_t.so;DISABLE_CHECKELF
 vendor/lib64/libarcsoft_dualcam_refocus_rear_w.so;DISABLE_CHECKELF
-vendor/lib64/libarcsoft_high_dynamic_range.so
+vendor/lib64/libarcsoft_high_dynamic_range.so:vendor/lib64/libarcsoft_high_dynamic_rangO.so
 vendor/lib64/libarcsoft_low_light_hdr.so
 vendor/lib64/libarcsoft_portrait_lighting.so
 vendor/lib64/libarcsoft_portrait_lighting_c.so
