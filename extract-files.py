@@ -77,6 +77,15 @@ CHI_OVERRIDE_PATCHES = [
                '40b90c08ff170800000014000000'),
     (0xe236c, '0d020114'),
     (0xe4c2c, 'e5f70014'),
+    # A crop larger than the camera's own sensor becomes the full sensor
+    # (0.6x reset the camera), for the active cameras and the default one
+    # (code in the unused segment tail).
+    (0xc03e0, '0c8a0114'),
+    (0x122c10, 'a252298b3f05003180010054ea3340f90b2380522a29ab9b4cb55729461c4129'
+               'df000c6b6c000054ff000d6b6d0000545f7c00294c340129e775fe17'),
+    (0xbffc8, '218b0114'),
+    (0x122c4c, 'e903162a4250298b3f05003180010054ea3340f90b2380522a29ab9b4cb55729'
+               '461c4129df000c6b6c000054ff000d6b6d0000545f7c00294c340129d174fe17'),
 ]
 
 ARCSAT_PATCHES = [
@@ -115,6 +124,19 @@ AIASD_PATCHES = [
 ]
 
 
+# Rear HDR at 2x and 3.2x: ArcSoft dropped the dark and bright frames when its
+# motion fit failed, leaving burnt or black photos.
+ARCSOFT_HDR_PATCHES = [
+    # Longer code segment, on file and in memory.
+    (0x60, '00605f0000000000'),
+    (0x68, '00605f0000000000'),
+    # Fit failed: keep the frame, with the best guess.
+    (0x5a890, '1f2003d5'),
+    # Guess covers too little of the picture: continue with no movement.
+    (0x5a900, '006b1614'),
+    (0x5f5500, '00e4006f01106e1ea0033aada183983ca087396dff94e917'),
+]
+
 # Front camera remosaic client/server, built against a 2019 libbinder.
 REMOSAIC_PATCHES = [
     # android::Parcel grew from 104 to 112 bytes: give the two Parcels on
@@ -145,8 +167,13 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/lib64/hw/com.qti.chi.override.so': blob_fixup()
         .call(byte_patch(
             '23a5561ee8508b6715956a6c8d6bc7a5114a0bdddbee5db050177ecb33cc7ff0',
-            'a975e2cd2a15d576293e8e11950ee82534e94de7db656810d0681b7b02b3cb4e',
+            '88e49e97635bbfb31c50a440a3f3911a03b66d4d697e384adb38ebf79002c4d7',
             CHI_OVERRIDE_PATCHES)),
+    'vendor/lib64/libarcsoft_high_dynamic_range.so': blob_fixup()
+        .call(byte_patch(
+            '5d13827a24e5583da8def3f34974648628e775c31932928bac1ec66c91f20513',
+            'd0077c05e58eb3d89605a6e2611fa371066094aa802e10fc202f020ce2808814',
+            ARCSOFT_HDR_PATCHES)),
     'vendor/lib64/libarcsat.so': blob_fixup()
         .call(byte_patch(
             'f0c19342d7219e5d1d861098acbb4a4ff43a7324ee6e3bace0ce49ba1b9b2762',
