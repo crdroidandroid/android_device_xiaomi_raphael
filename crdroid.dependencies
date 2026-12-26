@@ -1,0 +1,25 @@
+[
+  {
+    "repository": "crdroidandroid/android_device_xiaomi_sm8150-common",
+    "target_path": "device/xiaomi/sm8150-common",
+    "branch": "17.0-raphael"
+  },
+  {
+    "repository": "crdroidandroid/android_device_xiaomi_miuicamera",
+    "target_path": "device/xiaomi/miuicamera",
+    "branch": "17.0-raphael",
+    "remote": "crdroid-gitlab"
+  },
+  {
+    "repository": "crdroidandroid/proprietary_vendor_xiaomi_raphael",
+    "target_path": "vendor/xiaomi/raphael",
+    "branch": "17.0-raphael",
+    "remote": "crdroid-gitlab"
+  },
+  {
+    "repository": "crdroidandroid/proprietary_vendor_xiaomi_miuicamera",
+    "target_path": "vendor/xiaomi/miuicamera",
+    "branch": "17.0-raphael",
+    "remote": "crdroid-gitlab"
+  }
+]
