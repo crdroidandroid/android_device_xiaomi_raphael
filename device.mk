@@ -47,6 +47,7 @@ TARGET_SCREEN_WIDTH := 1080
 
 # Camera
 PRODUCT_PACKAGES += \
+    com.raphael.node.nightmerge \
     libMegviiFacepp-0.5.2 \
     libarcsoft_bodyslim \
     libarcsoft_high_dynamic_range \

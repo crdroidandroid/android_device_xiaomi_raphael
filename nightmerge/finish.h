@@ -1,0 +1,38 @@
+// Our night finish in place of ArcSoft's: exposure fusion (Mertens) of the clean bright frame a and the clean dark frame c (same geometry), one brightness curve, colour follows brightness.
+// Constants fitted to ArcSoft's look on 5 hand-held night shots, checked on left-out shots (tools: work of 2026-12-25 in LOG.md): brightness within about 12 levels rms, colour 2.6.
+#include <math.h>
+#include <pthread.h>
+#include <stdatomic.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+typedef struct{int w,h,ys,cs;uint8_t*y,*c;}Pic; enum{LV=9,THR=8}; static float SHARP=.9f; static float CUT0=180,CUT1=240;   // the bright frame loses its say between these levels: near white it only washes out the glow around lamps
+// Local contrast like ArcSoft's: it brings structures of 8-16 px to about the same strength in every scene (4.5-4.9 levels on 3 scenes) and leaves the coarse ones alone. LCW = share per size (2-4 .. 64-128 px), at least LCB, strong edges get less (LCT, levels) so that they grow no halo.
+static float LCS=4.65f,LCM=2.f,LCB=.7f,LCT=30.f,LCW[7]={0,.85f,1,1,.93f,.75f,.5f}; enum{LL=7};
+typedef struct{int w[LV+1],h[LV+1];float*d[LV+1],*g[LV+1],*r[LV+1];const Pic*a,*b;Pic*o;float pa[256],pc[256],pw[256],iv[256];uint16_t*t;float kn[256],k,up,lc;int l,stage;atomic_int next;}Fin;
+static inline int cl(int i,int n){return i<0?0:i>=n?n-1:i;}
+static void downrow(const float*s,int w,float*d,int W,float k){ for(int x=0;x<W;x++){int i=2*x;if(i>0&&i+2<w)d[x]+=k*(s[i-1]+3*s[i]+3*s[i+1]+s[i+2]);else d[x]+=k*(s[cl(i-1,w)]+3*s[cl(i,w)]+3*s[cl(i+1,w)]+s[cl(i+2,w)]);} }
+static void uprow(const float*s,int w,int h,int y,float*o,int W){ int j=y/2,j2=cl(y&1?j+1:j-1,h); j=cl(j,h); const float*a=s+(size_t)j*w,*b=s+(size_t)j2*w; float t[w+2]; for(int x=0;x<w;x++)t[x+1]=.75f*a[x]+.25f*b[x]; t[0]=t[1];t[w+1]=t[w]; int n=W/2; for(int x=0;x<n;x++){o[2*x]=.75f*t[x+1]+.25f*t[x];o[2*x+1]=.75f*t[x+1]+.25f*t[x+2];} if(W&1)o[W-1]=t[cl(n,w)+1]; }
+static void src(Fin*f,int y,float*d,float*g){ const uint8_t*a=f->a->y+(size_t)y*f->a->ys,*b=f->b->y+(size_t)y*f->b->ys; for(int x=0;x<f->w[0];x++){float p=f->pc[a[x]],q=f->pa[b[x]];d[x]=(float)a[x]-b[x];g[x]=p/(p+q);} }
+static void frow(Fin*f,int y){ int l=f->l,w=f->w[l],W=f->w[l+1]; static const float k[4]={1/64.f,3/64.f,3/64.f,1/64.f};
+ if(f->stage==0){ float*d=f->d[l+1]+(size_t)y*W,*g=f->g[l+1]+(size_t)y*W; memset(d,0,W*4);memset(g,0,W*4); float td[w],tg[w]; for(int i=0;i<4;i++){int j=cl(2*y-1+i,f->h[l]);const float*sd=td,*sg=tg;if(l)sd=f->d[l]+(size_t)j*w,sg=f->g[l]+(size_t)j*w;else src(f,j,td,tg);downrow(sd,w,d,W,k[i]);downrow(sg,w,g,W,k[i]);} }
+ else if(f->stage==1){ float ud[w],ur[w],td[w],tg[w];const float*d=td,*g=tg; if(l)d=f->d[l]+(size_t)y*w,g=f->g[l]+(size_t)y*w;else src(f,y,td,tg); uprow(f->d[l+1],W,f->h[l+1],y,ud,w);uprow(f->r[l+1],W,f->h[l+1],y,ur,w);
+  if(l){float*r=f->r[l]+(size_t)y*w;for(int x=0;x<w;x++)r[x]=ur[x]+(d[x]-ud[x])*g[x];}
+  else{const uint8_t*b=f->b->y+(size_t)y*f->b->ys;uint16_t*o=f->t+(size_t)y*w;for(int x=0;x<w;x++){float v=(b[x]+ur[x]+(d[x]-ud[x])*g[x])*(1/255.f);v=v<0?0:v>1?1:v;v=f->up*v/(1+(f->up-1)*v*v);v+=f->k*v*(1-v)*(-.616f+.314f*v);o[x]=v*(255*64)+.5f;}} }
+ else if(f->stage==4){ float*d=f->d[l+1]+(size_t)y*W,td[w]; memset(d,0,W*4); for(int i=0;i<4;i++){int j=cl(2*y-1+i,f->h[l]);const float*q=td;if(l)q=f->d[l]+(size_t)j*w;else{const uint16_t*t=f->t+(size_t)j*w;for(int x=0;x<w;x++)td[x]=t[x]*(1/64.f);}downrow(q,w,d,W,k[i]);} }
+ else if(f->stage==5){ float u[w],c[w],*r=f->r[l]+(size_t)y*w;const float*d=f->d[l]+(size_t)y*w,g=f->lc*LCW[l],q=1/(LCT*LCT); uprow(f->d[l+1],W,f->h[l+1],y,u,w);uprow(f->r[l+1],W,f->h[l+1],y,c,w); for(int x=0;x<w;x++){float e=d[x]-u[x];r[x]=c[x]+g*e/(1+e*e*q);} }
+ else if(f->stage==3){ float lc[w];uprow(f->r[1],W,f->h[1],y,lc,w); int h=f->h[0];const uint16_t*q[5];for(int i=0;i<5;i++)q[i]=f->t+(size_t)cl(y-2+i,h)*w; float v[w+4];for(int x=0;x<w;x++)v[x+2]=(q[0][x]+q[4][x]+4.f*(q[1][x]+q[3][x])+6.f*q[2][x])*(1/16.f);v[0]=v[1]=v[2];v[w+2]=v[w+3]=v[w+1];
+  uint8_t*o=f->o->y+(size_t)y*f->o->ys;for(int x=0;x<w;x++){float e=SHARP*(q[2][x]-(v[x]+v[x+4]+4.f*(v[x+1]+v[x+3])+6.f*v[x+2])*(1/16.f));e=e<-768?-768:e>768?768:e;float u=(q[2][x]+e)*(1/64.f)+lc[x]+.5f;o[x]=u<0?0:u>255?255:u;} }   // at most 12 levels, so edges get no strong halo
+ else{ const Pic*a=f->a,*b=f->b;Pic*o=f->o;int n=f->w[0]/2;const uint8_t*a0=a->y+(size_t)2*y*a->ys,*a1=a0+a->ys,*b0=b->y+(size_t)2*y*b->ys,*b1=b0+b->ys,*o0=o->y+(size_t)2*y*o->ys,*o1=o0+o->ys,*ca=a->c+(size_t)y*a->cs,*cb=b->c+(size_t)y*b->cs;uint8_t*co=o->c+(size_t)y*o->cs;const float*g=f->g[1]+(size_t)y*f->w[1];
+  for(int x=0;x<n;x++){int s=2*x;float O=f->pw[(o0[s]+o0[s+1]+o1[s]+o1[s+1])>>2],A=O*f->iv[(a0[s]+a0[s+1]+a1[s]+a1[s+1])>>2],B=O*f->iv[(b0[s]+b0[s+1]+b1[s]+b1[s+1])>>2];A=A>2.3f?2.3f:A;B=B>2.3f?2.3f:B;float G=g[x]*f->kn[(a0[s]+a0[s+1]+a1[s]+a1[s+1])>>2];A*=1.06f*G;B*=1.06f*(1-G);for(int k=0;k<2;k++){float v=128.5f+A*(ca[s+k]-128)+B*(cb[s+k]-128);co[s+k]=v<0?0:v>255?255:v;}} } }
+static void*fwork(void*u){Fin*f=u;int n=f->stage==0||f->stage==4?f->h[f->l+1]:f->stage==1||f->stage==5?f->h[f->l]:f->stage==3?f->h[0]:f->h[0]/2;for(int i;(i=atomic_fetch_add(&f->next,8))<n;)for(int y=i;y<i+8&&y<n;y++)frow(f,y);return 0;}
+static void frun(Fin*f,int l,int stage){ f->l=l;f->stage=stage;atomic_store(&f->next,0); int n=f->h[l]>200?THR:1;pthread_t t[THR];int k=0;for(;k<n-1;k++)if(pthread_create(&t[k],0,fwork,f))break; fwork(f);while(k--)pthread_join(t[k],0); }
+static int finish(const Pic*a,const Pic*b,Pic*o){ if(a->w!=b->w||a->w!=o->w||a->h!=b->h||a->h!=o->h||a->w<1024||a->h<1024||a->w&1||a->h&1||a->w>8192)return 0; Fin*f=calloc(1,sizeof*f);if(!f)return 0; f->a=a;f->b=b;f->o=o; size_t n=0;f->w[0]=a->w;f->h[0]=a->h;for(int l=1;l<=LV;l++){f->w[l]=(f->w[l-1]+1)/2;f->h[l]=(f->h[l-1]+1)/2;n+=(size_t)f->w[l]*f->h[l];}
+ float*m=malloc(n*3*4+(size_t)a->w*a->h*2);if(!m){free(f);return 0;} f->t=(uint16_t*)(m+n*3); float*p=m;for(int l=1;l<=LV;l++){size_t z=(size_t)f->w[l]*f->h[l];f->d[l]=p;f->g[l]=p+z;f->r[l]=p+2*z;p+=3*z;}
+ for(int i=0;i<256;i++){f->pa[i]=expf(-(i-170)*(i-170)/5000.f)+1e-6f;f->pc[i]=f->pa[i]*(i<=CUT0?1:i>=CUT1?1e-3f:(CUT1-i)/(CUT1-CUT0));f->pw[i]=powf(i,.6f);f->iv[i]=powf(i<4?4:i,-.6f);f->kn[i]=i<170?1:i>230?0:(230-i)/60.f;   /* colour comes from the dark frame where the bright one starts to clip */}
+ for(int l=0;l<LV;l++)frun(f,l,0); size_t z=(size_t)f->w[LV]*f->h[LV];for(size_t i=0;i<z;i++)f->r[LV][i]=f->d[LV][i]*f->g[LV][i]; for(int l=LV-1;l>0;l--)frun(f,l,1);
+ // Pictures with a mean above 125 are pulled down to about 125, darker ones stay, as ArcSoft does (3 scenes: 108 -> 105, 131 -> 127, 150 -> 124)
+ double u=0,q=0;size_t c=(size_t)f->w[3]*f->h[3],e=0;for(size_t i=0;i<c;i++)u+=f->r[3][i];for(int y=0;y<b->h;y+=8)for(int x=0;x<b->w;x+=8,e++)q+=b->y[(size_t)y*b->ys+x]; double me=u/c+q/e; f->k=(me-125)/26;f->k=f->k<0?0:f->k>1?1:f->k; f->up=84/(me+1);f->up=f->up<1?1:f->up>1.5f?1.5f:f->up;   /* very dark ones are lifted to about 82, at most 1.5 times (1 scene, tele) */ frun(f,0,1); for(int l=0;l<LL;l++)frun(f,l,4); memset(f->r[LL],0,(size_t)f->w[LL]*f->h[LL]*4);
+ double v=0;{int w=f->w[3],h=f->h[3];float u[w];for(int y=0;y<h;y++){uprow(f->d[4],f->w[4],f->h[4],y,u,w);const float*d=f->d[3]+(size_t)y*w;for(int x=0;x<w;x++)v+=(d[x]-u[x])*(d[x]-u[x]);}v=sqrt(v/((double)w*h));} f->lc=LCS/(v+.01)-1;f->lc=f->lc<LCB||LCS<=0?LCB:f->lc>LCM-1?LCM-1:f->lc; if(getenv("FINLOG"))printf("curve %.2f, lift %.2f, 8-16 px strength %.2f, contrast +%.2f\n",f->k,f->up,v,f->lc);
+ for(int l=LL-1;l>0;l--)frun(f,l,5); frun(f,0,3); frun(f,0,2); free(m);free(f);return 1; }

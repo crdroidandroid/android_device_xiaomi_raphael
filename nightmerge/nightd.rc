@@ -1,0 +1,5 @@
+# Merges the frames of dark Night photos for the camera HAL
+service nightd /vendor/bin/nightd /vendor/etc/camera/nightmerge
+    class late_start
+    user camera
+    group camera

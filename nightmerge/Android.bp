@@ -1,0 +1,64 @@
+//
+// SPDX-FileCopyrightText: 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Night mode at 1x: nightd merges the RAW frames of a dark scene and cleans
+// them on the DSP. The camera driver loads the other half as an add-on. Bright
+// scenes, and any failure, stay with ArcSoft.
+cc_library_shared {
+    name: "com.raphael.node.nightmerge",
+    srcs: ["hook.c"],
+    cflags: [
+        "-O3",
+        "-march=armv8.2-a+fp16+dotprod",
+        "-Wall",
+        "-Wextra",
+        "-fvisibility=hidden",
+    ],
+    shared_libs: ["liblog"],
+    required: ["nightd"],
+    relative_install_path: "camera/components",
+    compile_multilib: "64",
+    vendor: true,
+}
+
+cc_binary {
+    name: "nightd",
+    srcs: ["nightd.cpp"],
+    init_rc: ["nightd.rc"],
+    cflags: [
+        "-O3",
+        "-ffast-math",
+        "-march=armv8.2-a+fp16+dotprod",
+        "-Wall",
+    ],
+    cpp_std: "c++17",
+    shared_libs: [
+        "liblog",
+        "libnativewindow",
+        "libneuralnetworks",
+    ],
+    required: [
+        "nightmerge_graph",
+        "nightmerge_weights",
+    ],
+    compile_multilib: "64",
+    vendor: true,
+}
+
+prebuilt_etc {
+    name: "nightmerge_graph",
+    src: "graph.txt",
+    filename: "graph.txt",
+    sub_dir: "camera/nightmerge",
+    vendor: true,
+}
+
+prebuilt_etc {
+    name: "nightmerge_weights",
+    src: "w.bin",
+    filename: "w.bin",
+    sub_dir: "camera/nightmerge",
+    vendor: true,
+}
