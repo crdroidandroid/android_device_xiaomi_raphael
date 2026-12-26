@@ -46,9 +46,31 @@ static const char*burst(int s,Seg&g){ static vector<uint8_t> dark,now_,out,clean
  } else darks(out.data(),dark,r,{r},{clean.data()},KP[4]); double t3=now();
   char c=0; if(send(s,"R",1,MSG_NOSIGNAL)!=1||recv(s,&c,1,0)!=1||c!='G')return "camera did not wait"; for(int i:{3,7}){auto&k=m[i];k.sync(DMA_BUF_SYNC_START|DMA_BUF_SYNC_RW);memcpy(k.p,i==3?clean.data():out.data(),SZ);k.sync(DMA_BUF_SYNC_END|DMA_BUF_SYNC_RW);}
   if(send(s,"D",1,MSG_NOSIGNAL)!=1)return "camera left"; LG("merged: brightness %.1f, exposure %.3f, frames worth %.2f, %.0f ms after the last frame",b[7],r,weight,now()-t0); LG("ms: frames %.0f+%.0f %.0f+%.0f %.0f+%.0f %.0f+%.0f %.0f+%.0f, merge and clean %.0f (DSP %.0f), dark frame %.0f",0.,te[3]-ta[3],ta[4]-ta[3],te[4]-ta[4],ta[5]-ta[3],te[5]-ta[5],ta[6]-ta[3],te[6]-ta[6],ta[7]-ta[3],te[7]-ta[7],t2-t1,chipms,t3-t2); return 0; }
+// Structure in the middle of a frame, blind to noise: both green planes see the same picture, but their noise has nothing in common, so it cancels in the product
+static double structure(int f){ vector<double> e(H/4); par(H/4,[&](int k){ const int y=H/8+k; auto bin=[&](int p,int y,int x){const int16_t*q=P(f,p)+(2*y+PAD)*PW+2*x+PAD;return double(q[0]+q[1]+q[PW]+q[PW+1]);}; double s=0; for(int x=W/8;x<W*3/8;x++){double a=bin(1,y,x),b=bin(2,y,x);s+=(bin(1,y,x+1)-a)*(bin(2,y,x+1)-b)+(bin(1,y+1,x)-a)*(bin(2,y+1,x)-b);} e[k]=s; }); double s=0;for(double v:e)s+=v;return s/(H/4*(W/4)); }
+// Hand shake: the photo's own frame is the base unless another one has 1.5 times its structure (tripod: at most 1.09, shaken dark selfies: 1.8 to 4.8). HDR: the darker frames must fit, so it stays
+static int steady(int n,double sa,double sb,double b0,double*gain){ double s0=structure(0),top=s0; int best=0; for(int i=1;i<n;i++){double s=structure(i);if(s>top){top=s;best=i;}} const double err=11.3*(sa*max(b0,0.)+sb*sb)/sqrt(H/4.*(W/4.)); *gain=top/max(s0,err); return top>1.5*max(s0,0.)&&top-s0>4*err?best:0; }
+// Selfie (super portrait)
+static const char*selfie(int s,Seg&g){ const int MAX=6; static vector<uint8_t> in,out; double t0=now(),b0=0,sa=0,sb=0,K[8][3][2]={}; int n=0,got=0; bool hdr=false; in.resize(SZ);out.resize(SZ);
+  auto fits=[](const Frame&f){return f.w==W*2&&f.h==H*2&&f.stride==ST;}; auto same=[&](double a){return fabs(a-b0)<max(.04*b0,.3);}; RF=0;TILT=0;
+  for(;;){ Frame f{}; Map m; int fd=told(s,&f); if(fd<0)return "frame missing"; if(f.i==SELFIE){::close(fd);break;} if(!m.open(fd)||f.i<SELFIE||!fits(f))return "unexpected frame"; got++; if(n>=MAX)continue;
+    m.sync(DMA_BUF_SYNC_START|DMA_BUF_SYNC_READ); par(8,[&](int j){size_t a=SZ/8*j,e=j==7?SZ:a+SZ/8;memcpy(&in[a],m.p+a,e-a);});
+    bool ok=true; for(int y=0;y<2*H&&ok;y+=16)ok=!memcmp(&in[size_t(y)*ST],m.p+size_t(y)*ST,W*5/2); m.sync(DMA_BUF_SYNC_END|DMA_BUF_SYNC_READ); const double b=mean(in.data());
+    if(!n){b0=b; unpack(0,in.data()); noise(0,sa,sb); float least=.4;
+      if(sa<least){LG("selfie: brightness %.1f, noise %.2f",b0,sa);return "little noise";} n=1; continue; }
+    hdr|=!same(b); if(!ok||!same(b))continue;   // refilled by the sensor while we read it, or another exposure
+    unpack(n,in.data()); motion(n,K[n]); n++; }
+  NF=n; LG("selfie: %d of %d frames, brightness %.1f, noise %.2f, last shift %.1f,%.1f",n,got,b0,sa,K[n-1][0][0],K[n-1][0][1]);
+  double tb=now(),gain=1; int best=hdr?0:steady(n,sa,sb,b0,&gain); if(best){ swap(px[0],px[best]);swap(gr[0],gr[best]);pok[0]=pok[best]=false; double B[3][2];memcpy(B,K[best],sizeof B); for(int i=0;i<n;i++)for(int k=0;k<3;k++)for(int j=0;j<2;j++)K[i][k][j]-=B[k][j]; memcpy(K[best],K[0],sizeof B); memset(K[0],0,sizeof B); }
+  LG("selfie: base frame %d%s, sharpest has %.2f times the structure, %.0f ms",best,hdr?" (HDR)":"",gain,now()-tb);
+  double t2=now(); auto mr=merge(sa,sb,K); denoise(sa,sb,mr,g,out.data(),true); double t3=now(); if(send(s,"R",1,MSG_NOSIGNAL)!=1)return "camera left";
+  int w=0,all=0; for(int left=1;left>0;all++){ Frame f{}; Map m; int fd=told(s,&f); if(fd<0)return "camera did not wait"; if(!m.open(fd)||f.i<SELFIE||!fits(f))return "unexpected frame"; left=f.i-SELFIE; m.sync(DMA_BUF_SYNC_START|DMA_BUF_SYNC_RW); if(same(mean(m.p))){memcpy(m.p,out.data(),SZ);w++;} m.sync(DMA_BUF_SYNC_END|DMA_BUF_SYNC_RW); }
+  if(send(s,"D",1,MSG_NOSIGNAL)!=1)return "camera left"; LG("selfie: worth %.2f frames, %d of %d replaced, ms: collect and align %.0f, merge and clean %.0f, write %.0f",weight,w,all,t2-t0,t3-t2,now()-t3); return 0; }
 int main(int c,char**v){ if(c<2)return 2; signal(SIGPIPE,SIG_IGN); if(!freopen("/dev/null","w",stdout))return 1; double t0=now();
   int l=c>2?atoi(v[2]):-1; if(l<0){ l=socket(AF_UNIX,SOCK_SEQPACKET,0); sockaddr_un a; socklen_t n=address(&a); if(l<0||::bind(l,(sockaddr*)&a,n)||listen(l,4)){LG("socket: %s",strerror(errno));return 1;} }
   uint32_t k=0;ANeuralNetworks_getDeviceCount(&k);for(uint32_t i=0;i<k;i++){ANeuralNetworksDevice*q;const char*n;ANeuralNetworks_getDevice(i,&q);ANeuralNetworksDevice_getName(q,&n);if(!strcmp(n,"qti-dsp"))dev=q;} if(!dev){LG("no DSP");return 1;}
-  lens("main"); int hf=half_(v[1])?2:1; if(!load(v[1],TW/hf,TH/hf)){LG("no model");return 1;} Seg g; for(auto&o:ops)g.o.push_back(&o); g.dev=dev; build(g); run(g); LG("ready in %.0f ms",now()-t0);
+  static struct{decltype(bl) b;vector<Op> o;Seg g;}model[2]; const char*const cam[]={"main","front"}; int cur=0,hf=half_(v[1])?2:1;   // the network is compiled for one picture size each
+  auto use=[&](int i){ if(i!=cur){swap(bl,model[cur].b);swap(ops,model[cur].o);swap(bl,model[i].b);swap(ops,model[i].o);cur=i;} lens(cam[i]); };
+  for(int i=0;i<2;i++){ use(i); if(!load(v[1],TW/hf,TH/hf)){LG("no model");return 1;} Seg&g=model[i].g; for(auto&o:ops)g.o.push_back(&o); g.dev=dev; build(g); run(g); } LG("ready in %.0f ms",now()-t0);
   for(bool used=false;;){ pollfd p={l,POLLIN,0}; if(poll(&p,1,used?30000:-1)==0){ char n[12]; snprintf(n,12,"%d",l); execl("/proc/self/exe",v[0],v[1],n,(char*)0); LG("restart: %s",strerror(errno)); return 1; }   // idle: a fresh start gives the 700 MB back; the socket stays open, so a photo taken meanwhile waits a moment
-    int s=accept4(l,0,0,SOCK_CLOEXEC); if(s<0)continue; timeval t={1,0}; setsockopt(s,SOL_SOCKET,SO_RCVTIMEO,&t,sizeof t); setsockopt(s,SOL_SOCKET,SO_SNDTIMEO,&t,sizeof t); if(const char*e=burst(s,g))LG("not merged: %s",e); close(s); used=true; } }
+    int s=accept4(l,0,0,SOCK_CLOEXEC); if(s<0)continue; timeval t={1,0}; setsockopt(s,SOL_SOCKET,SO_RCVTIMEO,&t,sizeof t); setsockopt(s,SOL_SOCKET,SO_SNDTIMEO,&t,sizeof t); Frame f{}; if(recv(s,&f,sizeof f,MSG_PEEK)!=(ssize_t)sizeof f){close(s);continue;} const bool front=f.i>=SELFIE; use(front); if(const char*e=front?selfie(s,model[1].g):burst(s,model[0].g))LG("not merged: %s",e); close(s); used=true; } }

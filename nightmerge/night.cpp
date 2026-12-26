@@ -11,7 +11,7 @@
 #include <linux/dma-buf.h>
 enum{PAD=48,T=16,B=128};
 struct Lens{const char*n;int w,h,st,fx,fy;double q,ex[5],tr[5];};   // fx, fy: mirrored, so that every colour pattern becomes RGGB. q = read noise / shot noise, ex -> tr: shot noise seen in one frame -> real one (static bursts)
-static const Lens LN[]={{"main",4000,3000,5008,0,0,1.25,{0,.275,.89,3.21,6.29},{0,.241,.954,3.953,7.65}},{"wide",4208,3120,5264,1,0,1.45,{0,.409,1.636,3.27,6.5},{0,.544,2.207,4.41,8.77}},{"tele",3264,2448,4080,1,1,1.95,{0,.762,1.96,3.92,7.84},{0,.675,1.805,3.61,7.22}}};
+static const Lens LN[]={{"main",4000,3000,5008,0,0,1.25,{0,.275,.89,3.21,6.29},{0,.241,.954,3.953,7.65}},{"wide",4208,3120,5264,1,0,1.45,{0,.409,1.636,3.27,6.5},{0,.544,2.207,4.41,8.77}},{"tele",3264,2448,4080,1,1,1.95,{0,.762,1.96,3.92,7.84},{0,.675,1.805,3.61,7.22}},{"front",2592,1940,3248,1,0,1.39,{0,1.31,2.62,5.24,10.48},{0,1.24,2.48,4.95,9.9}}};
 static Lens LE; static int ST,H,W,PW,PH,SZ,TW,TH,NF=4; static bool lens(const char*n){for(auto&l:LN)if(!strcmp(l.n,n)){LE=l;ST=l.st;W=l.w/2;H=l.h/2;PW=W+2*PAD+16;PH=H+2*PAD+16;SZ=ST*2*H;TW=(W+96+63)/64*16;TH=(H+96+63)/64*16;return true;}return false;} static const float WH=959;
 static void par(int n,function<void(int)> f){ atomic<int> i{0}; vector<thread> t; for(int k=0;k<8;k++)t.emplace_back([&]{for(int j;(j=i++)<n;)f(j);}); for(auto&x:t)x.join(); }
 template<int N> struct Fft{ float c[N/2],s[N/2]; int r[N]; Fft(){int b=__builtin_ctz(N);for(int i=0;i<N/2;i++){c[i]=cos(2*M_PI*i/N);s[i]=-sin(2*M_PI*i/N);}for(int i=0;i<N;i++){r[i]=0;for(int k=0;k<b;k++)if(i>>k&1)r[i]|=1<<(b-1-k);}}
