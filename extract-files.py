@@ -164,6 +164,45 @@ REMOSAIC_PATCHES = [
     (0x10b20, 'fd7bbfa9c7dcff97a000f837c1808052020080d2280380d2010000d4fd7bc1a8c0035fd6'),
 ]
 
+# Stabilised 4K at 60 fps, and the report that 1080p and 4K at 60 fps can be stabilised.
+CAMERA_HAL_PATCHES = [
+    # The code segment also covers the added code at 0x60d8d0.
+    (0xd0, '20f94e000000000020f94e00'),
+    # The unused tag xiaomi.capabilities.mfnr_bokeh_supported becomes
+    # xiaomi.capabilities.videoStabilization.quality = 6@60 (1080p), 8@60 (4K).
+    (0xdd390, '2e007175616c69747900000000000000000000000000005b'),
+    (0x512088, 'a0d9fff041defff0006c1091'),
+    (0x5120c8, 'c90080d2'),
+    (0x5120d8, 'e2830191830080528907c0f20a0180d28a07c0f2e16b40b9e92b06a91f2003d5'),
+    (0x616504, '0200000068876100'),
+    (0x616584, '0100000008876100'),
+    (0x617708, 'e12d0b00'),
+    (0x617768, 'b4610600'),
+    (0x617780, '92d30d0000000000010000000000000004000000'),
+    # 4K video: at most 1350 input lines for the viewfinder. With 1512 the
+    # second IFE's crop starts left of its image and the hardware stops.
+    (0x2fb408, '32490c94'),
+    (
+        0x60d8d0,
+        'ee8b40b9e95740f9291940f9ea0100583f010aeb61010054cca88052e91e1551'
+        '3f8902719731971a491f15513f8902719a319a1ac91d15513f8902718e318e1a'
+        'c0035fd61f2003d5566964656f346b45',
+    ),
+]
+
+# EISv3 looks 30 frames ahead, but the IFE has 35 buffers and 3 to 4 are always
+# being filled. Above 1080p at 60 fps look 20 frames ahead, so some stay free.
+EISV3_PATCHES = [
+    (0xd0, 'fc5f000000000000fc5f0000'),
+    (0x57a8, 'fe110094'),
+    (
+        0x9fa0,
+        'fc031eaa780f40f9898a40b9891a098b299d40b93fe11071e9010054600b40f9'
+        'a10080522100a17242008052030000d063c01291842640f9beffff97c00000b4'
+        '090440b93ff100716b00005489028052895a00b9fe031caac0035fd6',
+    ),
+]
+
 
 blob_fixups: blob_fixups_user_type = {
     'vendor/lib64/hw/com.qti.chi.override.so': blob_fixup()
@@ -208,7 +247,16 @@ blob_fixups: blob_fixups_user_type = {
         .regex_replace('.*seclabel u:r:batterysecret:s0\n', ''),
     # The HAL skips its thermal-engine client if a setting is off; make that branch unconditional.
     'vendor/lib64/hw/camera.qcom.so': blob_fixup()
-        .sig_replace('01 69 30 B6 22 2E 00 94', '48 03 00 14 22 2E 00 94'),
+        .sig_replace('01 69 30 B6 22 2E 00 94', '48 03 00 14 22 2E 00 94')
+        .call(byte_patch(
+            'd15204654c4ded6431dcde54ea56330e659aa45be4becc50425a37c56fb08835',
+            '2cbd320c41f894a8dc97356f8855895d20a4c6909f8f00d0796628a7e33e6a15',
+            CAMERA_HAL_PATCHES)),
+    'vendor/lib64/camera/components/com.qti.node.eisv3.so': blob_fixup()
+        .call(byte_patch(
+            '57798aa136c61ed8235e65f6f00ecf391da5501316a286ea3e6864d0b8581842',
+            '7598eedf9ce3b8f93bedfbeea4ab23d765cb7afdd4eb1f0ae52eda795669c308',
+            EISV3_PATCHES)),
     'vendor/lib64/camera/components/com.qti.node.watermark.so': blob_fixup()
         .add_needed('libpiex_shim.so'),
     'vendor/lib64/libmpbase.so': blob_fixup()
