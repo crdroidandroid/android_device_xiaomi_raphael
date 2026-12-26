@@ -218,6 +218,13 @@ blob_fixups: blob_fixups_user_type = {
             '23a5561ee8508b6715956a6c8d6bc7a5114a0bdddbee5db050177ecb33cc7ff0',
             '88e49e97635bbfb31c50a440a3f3911a03b66d4d697e384adb38ebf79002c4d7',
             CHI_OVERRIDE_PATCHES)),
+    # SNPE's GPU runtime does not start on Mesa and the library then uses a
+    # null network. Take the CPU where it picks the GPU.
+    'vendor/lib64/libcamera_scene.so': blob_fixup()
+        .call(byte_patch(
+            '83fae2fba87cea82105f6fbe07bf0e28aba1a24bd07618597dec87432ad26c32',
+            'f695430066487485dd22937318aeaa70afc7a2001706d146ff89b4de5e8d99af',
+            [(0x18d80, 'f4031f2a')])),
     # New name (SONAME ends in sliO.so): bodyslim/ has the original one.
     'vendor/lib64/libarcsoft_bodysliO.so': blob_fixup()
         .call(byte_patch(
