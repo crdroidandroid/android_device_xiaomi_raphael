@@ -1,0 +1,19 @@
+//
+// SPDX-FileCopyrightText: 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Body slimming. Takes the place of ArcSoft's library, which is shipped as
+// libarcsoft_bodysliO and still does the work.
+cc_library_shared {
+    name: "libarcsoft_bodyslim",
+    srcs: ["shim.c"],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+    ],
+    shared_libs: ["liblog"],
+    required: ["libarcsoft_bodysliO"],
+    compile_multilib: "64",
+    vendor: true,
+}

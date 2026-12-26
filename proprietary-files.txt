@@ -88,7 +88,7 @@ vendor/lib64/libalLDC.so;DISABLE_CHECKELF
 vendor/lib64/libalhLDC.so;DISABLE_CHECKELF
 vendor/lib64/libarcsat.so
 vendor/lib64/libarcsoft_beautyshot.so
-vendor/lib64/libarcsoft_bodyslim.so
+vendor/lib64/libarcsoft_bodyslim.so:vendor/lib64/libarcsoft_bodysliO.so
 vendor/lib64/libarcsoft_distortion_correction.so
 vendor/lib64/libarcsoft_dualcam_image_optical_zoom.so
 vendor/lib64/libarcsoft_dualcam_refocus.so

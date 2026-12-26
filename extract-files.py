@@ -171,6 +171,13 @@ blob_fixups: blob_fixups_user_type = {
             '23a5561ee8508b6715956a6c8d6bc7a5114a0bdddbee5db050177ecb33cc7ff0',
             '88e49e97635bbfb31c50a440a3f3911a03b66d4d697e384adb38ebf79002c4d7',
             CHI_OVERRIDE_PATCHES)),
+    # New name (SONAME ends in sliO.so): bodyslim/ has the original one.
+    'vendor/lib64/libarcsoft_bodysliO.so': blob_fixup()
+        .call(byte_patch(
+            '538372310b88a4807fab02e43d925d00a50bce18be81faaf8281cc9c9c8f14f5',
+            '6b3b22ea49d229dd959b7a1251083effdaacc038efde878cfb28e893963180e5',
+            [(0x24ba, '4f')],
+        )),
     'vendor/lib64/libarcsoft_high_dynamic_rangO.so': blob_fixup()
         .call(byte_patch(
             '5d13827a24e5583da8def3f34974648628e775c31932928bac1ec66c91f20513',
