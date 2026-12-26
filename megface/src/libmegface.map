@@ -1,0 +1,10 @@
+{
+  global:
+    MGF_*;
+    MGH_*;
+    MGL_*;
+    MGM_*;
+    mgb_*;
+  local:
+    *;
+};

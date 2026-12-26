@@ -164,10 +164,18 @@ REMOSAIC_PATCHES = [
     (0x10b20, 'fd7bbfa9c7dcff97a000f837c1808052020080d2280380d2010000d4fd7bc1a8c0035fd6'),
 ]
 
-# Stabilised 4K at 60 fps, and the report that 1080p and 4K at 60 fps can be stabilised.
+# Stabilised 4K at 60 fps, the report that 1080p and 4K at 60 fps can be
+# stabilised, and our own face finder.
 CAMERA_HAL_PATCHES = [
     # The code segment also covers the added code at 0x60d8d0.
     (0xd0, '20f94e000000000020f94e00'),
+    # Load our own face finder (megface/): libfaceoss.so and libfacepp_oss.so
+    # instead of libmegface.so and libMegviiFacepp-0.5.2.so.
+    (
+        0x4907,
+        '6c6962666163656f73732e736f006c69626661636570705f6f73732e736f0000'
+        '00000000000000',
+    ),
     # The unused tag xiaomi.capabilities.mfnr_bokeh_supported becomes
     # xiaomi.capabilities.videoStabilization.quality = 6@60 (1080p), 8@60 (4K).
     (0xdd390, '2e007175616c69747900000000000000000000000000005b'),
@@ -250,7 +258,7 @@ blob_fixups: blob_fixups_user_type = {
         .sig_replace('01 69 30 B6 22 2E 00 94', '48 03 00 14 22 2E 00 94')
         .call(byte_patch(
             'd15204654c4ded6431dcde54ea56330e659aa45be4becc50425a37c56fb08835',
-            '2cbd320c41f894a8dc97356f8855895d20a4c6909f8f00d0796628a7e33e6a15',
+            '0e625d265dd34e4d9859567506754d6811c7cda5bf613d7ccd293c89ea88d2f0',
             CAMERA_HAL_PATCHES)),
     'vendor/lib64/camera/components/com.qti.node.eisv3.so': blob_fixup()
         .call(byte_patch(

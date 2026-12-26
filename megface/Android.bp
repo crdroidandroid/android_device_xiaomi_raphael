@@ -1,0 +1,51 @@
+// Open source replacement for Megvii's face detection libraries, used by
+// camera.qcom.so. The file names differ from the empty libraries in
+// hardware/lineage/compat, because two modules can't install the same file;
+// extract-files.py makes the HAL load these.
+
+cc_defaults {
+    name: "libfaceoss_defaults",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: [
+        "src/backend_yunet.cpp",
+        "third_party/libfacedetection/src/*.cpp",
+    ],
+    local_include_dirs: [
+        "include",
+        "third_party/libfacedetection/include",
+        "third_party/libfacedetection/src",
+    ],
+    cflags: [
+        "-D_ENABLE_NEON",
+        "-O2",
+        "-fvisibility=hidden",
+        "-Wno-unused-parameter",
+    ],
+    shared_libs: ["liblog"],
+    rtti: true,
+    stl: "c++_static",
+}
+
+cc_library_shared {
+    name: "libfaceoss",
+    defaults: ["libfaceoss_defaults"],
+    srcs: ["src/mgf_core.cpp"],
+    version_script: "src/libmegface.map",
+}
+
+cc_library_shared {
+    name: "libfacepp_oss",
+    defaults: ["libfaceoss_defaults"],
+    srcs: ["src/legacy_facepp.cpp"],
+    shared_libs: ["libfaceoss"],
+    version_script: "src/libMegviiFacepp.map",
+}
+
+// The HAL only checks that this file opens; the real model is built in.
+prebuilt_etc {
+    name: "megviifacepp_0_5_2_model",
+    src: "megviifacepp_0_5_2_model",
+    sub_dir: "camera",
+    vendor: true,
+}

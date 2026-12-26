@@ -48,12 +48,13 @@ TARGET_SCREEN_WIDTH := 1080
 # Camera
 PRODUCT_PACKAGES += \
     com.raphael.node.nightmerge \
-    libMegviiFacepp-0.5.2 \
     libarcsoft_bodyslim \
     libarcsoft_high_dynamic_range \
-    libmegface \
+    libfaceoss \
+    libfacepp_oss \
     libmpbase_shim \
-    libpiex_shim
+    libpiex_shim \
+    megviifacepp_0_5_2_model
 
 # Camera motor
 PRODUCT_PACKAGES += \

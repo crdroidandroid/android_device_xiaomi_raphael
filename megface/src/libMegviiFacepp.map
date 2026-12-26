@@ -1,0 +1,7 @@
+{
+  global:
+    mg_facepp;
+    _ZN12megvii_cloud6facepp*;
+  local:
+    *;
+};
