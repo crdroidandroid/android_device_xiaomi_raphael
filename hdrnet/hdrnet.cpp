@@ -129,7 +129,7 @@ static void curve(float n1, float n50, float a, float m,
     i++;
   float M = MY[i] +
             (MY[i + 1] - MY[i]) * min(1.f, (n50 - MX[i]) / (MX[i + 1] - MX[i])),
-        B = min(a, min(max(n1 + 3, 18.f), 45.f));
+        B = min(a, min(max(n1 + 3, 20.f), 45.f));
   m = max(m, a + 8);
   M = max(M, B + 6);
   float x[4] = {0, a, m, 255}, y[4] = {0, B, M, 255}, h[3], d[3], t[4];
