@@ -23,9 +23,9 @@
 #endif
 #define LOG(...) __android_log_print(ANDROID_LOG_INFO, "HDRNET", __VA_ARGS__)
 #define API extern "C" __attribute__((visibility("default")))
-asm(".section .rodata\n.balign 16\nhdrnet_w: .incbin \"" WEIGHTS
-    "\"\n.previous\n");
-extern "C" __attribute__((visibility("hidden"))) const float hdrnet_w[];
+alignas(16) static const unsigned char hdrnet_w[] = {
+#include "hdrnet_weights.inc" // weights.bin as text (xxd -i)
+};
 struct Off {
   unsigned fmt;
   int w, h, pad;
@@ -150,7 +150,7 @@ static const char *mine(const In &j, const int *P,
     sched_setaffinity(0, sizeof c, &c); // little cores take 4 times as long
     try {
       if (WT.empty())
-        weights(hdrnet_w);
+        weights((const float *)hdrnet_w);
       T = 4;
       vector<uint8_t> b[4];
       const uint8_t *f[3];

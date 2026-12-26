@@ -3,15 +3,20 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+genrule {
+    name: "hdrnet_weights",
+    srcs: ["weights.bin"],
+    out: ["hdrnet_weights.inc"],
+    cmd: "xxd -i <$(in) >$(out)",
+}
+
 // Rear three-frame HDR. Takes the place of ArcSoft's library, which is
 // shipped as libarcsoft_high_dynamic_rangO and used for everything else.
 cc_library_shared {
     name: "libarcsoft_high_dynamic_range",
     srcs: ["shim.cpp"],
-    // Not tracked by the build: touch shim.cpp after changing weights.bin.
-    local_include_dirs: ["."],
+    generated_headers: ["hdrnet_weights"],
     cflags: [
-        "-DWEIGHTS=\"weights.bin\"",
         "-O3",
         "-ffast-math",
         "-march=armv8.2-a+fp16",
