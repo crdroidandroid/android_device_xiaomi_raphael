@@ -118,7 +118,8 @@ static const char *mine(const In &j, const int *P,
   if (!P || P[0] != 70 || P[1] != -70 || P[2] != 5 || P[3] != 50)
     return "other settings";
   const int w = o.w, h = o.h;
-  if (!((w == 4000 && h == 3000) || (w == 3264 && h == 2448)))
+  if (!((w == 4000 && h == 3000) || (w == 3264 && h == 2448) ||
+        (w == 4208 && h == 3120)))
     return "other size";
   auto ok = [&](const Off &a) {
     return a.fmt == o.fmt && (a.fmt == 0x801 || a.fmt == 0x802) && a.w == w &&

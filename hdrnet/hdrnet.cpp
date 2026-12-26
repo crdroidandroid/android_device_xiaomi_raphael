@@ -500,6 +500,33 @@ static void up(const Img &a, int s, int y, int w,
 static double tm_[8];
 static const char *tn[] = {"light", "align", "merge",   "network",
                            "tone",  "blur",  "weights", "output"};
+// Exposure step between two frames in EV. The wide camera takes -1.7/+0.7, the
+// others -4.2/+1.4; the usual value stays unless the frames clearly differ.
+static float step(const uint8_t *a, const uint8_t *b, int W, int H,
+                  float usual) {
+  const float lo = LUT[12], hi = LUT[235];
+  V r;
+  for (int y = 0; y + 8 <= H; y += 16)
+    for (int x = 0; x + 8 <= W; x += 16) {
+      float s = 0, t = 0;
+      for (int j = 0; j < 8; j += 2) {
+        const size_t o = (size_t)(y + j) * W + x;
+        for (int i = 0; i < 8; i++) {
+          s += LUT[a[o + i]];
+          t += LUT[b[o + i]];
+        }
+      }
+      s /= 32;
+      t /= 32;
+      if (s > lo && s < hi && t > lo && t < hi)
+        r.push_back(log2f(t / s));
+    }
+  if (r.size() < (size_t)W * H / 256 / 100)
+    return usual;
+  nth_element(r.begin(), r.begin() + r.size() / 2, r.end());
+  const float m = r[r.size() / 2];
+  return fabsf(m - usual) > .5f ? m : usual;
+}
 struct State {
   Img E, q[3], r, vq[2], gq, F[2];
   vector<hf> l[2], uv;
@@ -514,7 +541,8 @@ static float run(State &S, const uint8_t *const f[3], int W, int H,
     t0 = t;
   };
   float w0[256], n0[256], w1a[256], w1b[256], E1[256], w2[256], E2[256];
-  float D = exp2f(DARK), B = exp2f(-BRIGHT);
+  const float D = exp2f(-step(f[0], f[1], W, H, -DARK)),
+              B = exp2f(-step(f[0], f[2], W, H, BRIGHT));
   auto Tf = [](int v) { return min(max((245 - v) / 45.f, 0.f), 1.f); };
   for (int i = 0; i < 256; i++) {
     w0[i] = Tf(i);
@@ -553,6 +581,8 @@ static float run(State &S, const uint8_t *const f[3], int W, int H,
     m[i].dx *= 4;
     m[i].dy *= 4;
   }
+  if (getenv("V"))
+    fprintf(stderr, "steps -%.2f +%.2f\n", log2f(D), -log2f(B));
   if (getenv("V"))
     for (int i = 1; i < 3; i++)
       fprintf(stderr, "shift %.1f,%.1f turn %.4f match %.3f\n", m[i].dx,
